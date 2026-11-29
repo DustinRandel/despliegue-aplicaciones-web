@@ -99,3 +99,24 @@
 .md-header__button.md-logo { padding: .2rem .4rem; }
 [data-md-color-scheme="slate"] .md-typeset .abstract > .admonition-title::before { background-color: #B8C4D6; }
 [data-md-color-scheme="slate"] .md-typeset .admonition.abstract { border-color: #B8C4D6; }
+
+/* Caja «Tu apellido» (javascripts/apellido.js): cambia garcia por el apellido del alumno en los comandos */
+.fp-caja-apellido {
+  display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .8rem;
+  margin: 0 0 1.6em; padding: .7em 1em;
+  border: 1px solid var(--fp-linea); border-radius: 6px; background: var(--fp-fondo);
+  font-size: .8rem;
+}
+.fp-caja-apellido label { font-weight: 700; color: var(--fp-marino); }
+.fp-caja-apellido input {
+  font: inherit; font-family: "Roboto Mono", monospace; width: 12rem; padding: .25em .5em;
+  border: 1px solid var(--fp-linea); border-radius: 4px; background: #fff; color: var(--fp-tinta);
+}
+.fp-caja-apellido input:focus { outline: 2px solid var(--fp-verde); outline-offset: 0; }
+.fp-caja-apellido__ayuda { flex-basis: 100%; color: var(--fp-gris); line-height: 1.5; }
+.fp-apellido--puesto { text-decoration: underline dotted; text-underline-offset: 3px; }
+[data-md-color-scheme="slate"] .fp-caja-apellido { background: var(--md-code-bg-color); border-color: #2E3A4D; }
+[data-md-color-scheme="slate"] .fp-caja-apellido label { color: #E6E9ED; }
+[data-md-color-scheme="slate"] .fp-caja-apellido input { background: #1B2333; color: #E6E9ED; border-color: #2E3A4D; }
+[data-md-color-scheme="slate"] .fp-caja-apellido__ayuda { color: #A9B2BE; }
+@media print { .fp-caja-apellido { display: none; } }
