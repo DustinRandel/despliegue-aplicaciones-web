@@ -257,22 +257,48 @@ Tu ordenador, visto desde la máquina virtual, tiene la IP `192.168.56.1` (la ha
     }
 ```
 
-Recarga y prueba **desde tu ordenador** y **desde la propia máquina virtual**:
+Recarga y prueba desde los dos lados. Son dos comandos distintos y cada uno va en un sitio: el primero en una terminal de tu ordenador, el segundo en la sesión SSH de la máquina virtual.
 
-```powershell
-curl.exe -k -o NUL -w "%{http_code}\n" https://web1.garcia.test/
+**En tu ordenador**, que llega a la máquina por `192.168.56.1` gracias a tu fichero `hosts`:
+
+=== "Windows (PowerShell)"
+
+    ```powershell
+    curl.exe -k -o NUL -w "%{http_code}\n" https://web1.garcia.test/
+    ```
+
+=== "Linux / macOS"
+
+    ```sh
+    curl -sSk -o /dev/null -w "%{http_code}\n" https://web1.garcia.test/
+    ```
+
+    En Linux y macOS es `-o /dev/null`. Con `-o NUL` se crearía un archivo llamado `NUL` en tu carpeta.
+
 ```
+403
+```
+
+**En la máquina virtual**, por SSH (el *prompt* tiene que ser el de la máquina, `usuario@debian-tuapellido`):
 
 ```sh
-curl -sk --resolve web1.garcia.test:443:127.0.0.1 -o /dev/null -w "%{http_code}\n" https://web1.garcia.test/
+curl -sSk --resolve web1.garcia.test:443:127.0.0.1 -o /dev/null -w "%{http_code}\n" https://web1.garcia.test/
 ```
 
 ```
-403     ← desde tu ordenador
-200     ← desde la propia máquina virtual
+200
 ```
 
-Desde tu ordenador, `403`. Desde la máquina, que se conecta a sí misma (`127.0.0.1`, con el `--resolve` del apartado 4), `200`. Mira el registro de errores de `web1`:
+Desde tu ordenador, `403`. Desde la máquina, que se conecta a sí misma (`127.0.0.1`, con el `--resolve` del apartado 4), `200`.
+
+!!! warning "Si te sale `000`"
+    `000` no es una respuesta de Nginx: quiere decir que `curl` no ha llegado a conectar, y en la línea de arriba te dice por qué.
+
+    - `Could not connect to server` o `Connection refused` con el comando del `--resolve`: lo has lanzado en tu ordenador. `127.0.0.1` es siempre el equipo donde escribes el comando, y en tu ordenador no hay ningún Nginx. Lánzalo en la sesión SSH de la máquina virtual.
+    - `Connection refused` desde la máquina virtual: Nginx está parado. Mira `sudo nginx -t` y `systemctl status nginx`.
+    - `Could not resolve host`: el nombre no está bien escrito, o no es el mismo en el `--resolve` y en la URL.
+
+Mira el registro de errores de `web1`:
 
 ```sh
 sudo tail -n 1 /var/log/nginx/web1.error.log
@@ -373,7 +399,7 @@ Un **PDF** llamado `P2.3-Apellido-Nombre.pdf` con portada, las evidencias (en te
 | 5 | El usuario queda registrado | Debian | `sudo tail -n 5 /var/log/nginx/web2.access.log` |
 | 6 | Un usuario inexistente y una contraseña mala, en el registro de errores | Debian | `sudo tail -n 5 /var/log/nginx/web2.error.log` |
 | 7 | La contraseña viaja en base64 | Debian | El `curl -v` y el `base64 -d` del apartado 4 |
-| 8 | Denegación por IP | Los dos | Los dos `curl` del apartado 6 (`403` y `200`) |
+| 8 | Denegación por IP | Los dos | Los dos `curl` del apartado 6: el `403` en tu ordenador y el `200` en la máquina virtual, cada uno con su *prompt* |
 | 9 | La tarea de `satisfy` | Debian | La configuración del `location` con `satisfy all` y con `satisfy any`, y una frase sobre cada una |
 
 Cada evidencia, con **una frase tuya** explicando qué demuestra.
