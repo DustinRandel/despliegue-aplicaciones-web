@@ -320,9 +320,9 @@ Cuando un `location` tiene a la vez reglas de IP y `auth_basic`, la directiva `s
 | `any` | La IP está permitida **o** el usuario es válido |
 
 !!! question "Tarea"
-    Configura `web1` para que desde tu ordenador haya que cumplir **las dos** condiciones a la vez: IP permitida **y** usuario válido. Comprueba que entras con tu usuario, y que te rechaza con una contraseña mala. Después cámbialo para que baste con **una** de las dos, y explica qué cambia.
+    Configura `web1` para que desde tu ordenador haya que cumplir **las dos** condiciones a la vez: IP permitida **y** usuario válido. Para eso, cambia el `deny 192.168.56.1` por `allow 192.168.56.1; deny all;` y añade el `auth_basic`. Comprueba que entras con tu usuario y que te rechaza con una contraseña mala. Después cámbialo para que baste con **una** de las dos, y explica qué cambia.
 
-    Al terminar, deja `web1` como estaba al principio de la práctica, sin restricciones.
+    Para acabar, quita del `location /` de `web1` las líneas de `allow`, `deny`, `satisfy` y `auth_basic`, y recarga Nginx. En las próximas prácticas entrarás en `web1` desde tu ordenador, y con estas reglas te daría `403`. Lo de `web2` (la contraseña en `elements.html`) se queda como está.
 
 ## 7. Haz una instantánea
 
