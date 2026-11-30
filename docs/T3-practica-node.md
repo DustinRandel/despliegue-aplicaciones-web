@@ -529,7 +529,7 @@ Mini entrevista individual en la mesa del profesor, con la máquina encendida: m
 | Parte | Criterio | Peso |
 |---|---|---|
 | Documento | Las diez evidencias están completas, en texto y explicadas | 25 % |
-| Documento | Las cinco cuestiones están respondidas con corrección y criterio propio | 15 % |
+| Documento | Las cinco cuestiones están respondidas, las respuestas son correctas y están explicadas con tus palabras, apoyándote en lo que has hecho en la práctica | 15 % |
 | Demostración | La aplicación funciona como servicio con `www-data`, solo en local, y se ve a través de `node.tuapellido.test` | 20 % |
 | Demostración | Realizas la tarea que se te pide y explicas lo que haces | 20 % |
 | Demostración | Explicas una decisión o un concepto con tus palabras | 20 % |

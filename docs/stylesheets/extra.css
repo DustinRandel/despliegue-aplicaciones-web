@@ -120,3 +120,21 @@
 [data-md-color-scheme="slate"] .fp-caja-apellido input { background: #1B2333; color: #E6E9ED; border-color: #2E3A4D; }
 [data-md-color-scheme="slate"] .fp-caja-apellido__ayuda { color: #A9B2BE; }
 @media print { .fp-caja-apellido { display: none; } }
+
+/* Dónde se escribe cada comando. En el .md: ```sh { .vm } (máquina virtual, por SSH) o ```powershell { .pc } (tu
+   ordenador). Cabecera con texto, no solo color, para que se distinga también en blanco y negro. */
+.md-typeset .highlight:is(.vm,.pc) { margin: 1em 0; border-left: 4px solid; border-radius: 0 .1rem .1rem 0; }
+.md-typeset .highlight:is(.vm,.pc) > pre { margin: 0; }
+.md-typeset .highlight:is(.vm,.pc)::before {
+  display: block; padding: .3em 1.2em; background: var(--md-code-bg-color); border-bottom: 1px solid var(--fp-linea);
+  font-size: .62rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
+}
+.md-typeset .highlight.vm { border-color: var(--fp-marino); }
+.md-typeset .highlight.vm::before { content: "Máquina virtual (por SSH)"; color: var(--fp-marino); }
+.md-typeset .highlight.pc { border-color: var(--fp-verde); }
+.md-typeset .highlight.pc::before { content: "Tu ordenador"; color: #3F6A5A; }
+[data-md-color-scheme="slate"] .md-typeset .highlight:is(.vm,.pc)::before { border-color: #2E3A4D; }
+[data-md-color-scheme="slate"] .md-typeset .highlight.vm { border-color: #B8C4D6; }
+[data-md-color-scheme="slate"] .md-typeset .highlight.vm::before { color: #B8C4D6; }
+[data-md-color-scheme="slate"] .md-typeset .highlight.pc { border-color: #8FB5A6; }
+[data-md-color-scheme="slate"] .md-typeset .highlight.pc::before { color: #8FB5A6; }

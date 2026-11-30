@@ -44,3 +44,9 @@ hr{border:none;border-top:1px solid var(--line);margin:6mm 0}
 .cover .ctitle{break-before:avoid;page-break-before:avoid;border:none;padding:0}
 .cover .top{display:flex;justify-content:space-between;align-items:center}
 .cover .logo{width:24mm;height:24mm;margin:0}
+/* Dónde se escribe cada comando (```sh { .vm } y ```powershell { .pc }) */
+pre:has(> code.vm),pre:has(> code.pc){border-left:3px solid;padding-top:0}
+pre:has(> code.vm){border-left-color:#14213D}pre:has(> code.pc){border-left-color:#4F7A6A}
+pre:has(> code:is(.vm,.pc))::before{display:block;margin:0 -4mm 2mm;padding:1mm 4mm;border-bottom:1px solid #E3E5E8;font-family:Carlito,Calibri,sans-serif;font-size:7.5pt;font-weight:700;letter-spacing:.06em;text-transform:uppercase;white-space:normal}
+pre:has(> code.vm)::before{content:"Máquina virtual (por SSH)";color:#14213D}
+pre:has(> code.pc)::before{content:"Tu ordenador";color:#3F6A5A}

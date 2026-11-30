@@ -676,7 +676,7 @@ Esta parte no se puede preparar de memoria ni copiar: o la máquina funciona, o 
 | Parte | Criterio | Peso |
 |---|---|---|
 | Documento | Las diez evidencias están completas, en texto y cada una con su frase explicativa | 25 % |
-| Documento | Las cinco cuestiones finales están respondidas con corrección y criterio propio | 15 % |
+| Documento | Las cinco cuestiones finales están respondidas, las respuestas son correctas y están explicadas con tus palabras, apoyándote en lo que has hecho en la práctica | 15 % |
 | Demostración | Te conectas por SSH con clave desde tu equipo, y el acceso por contraseña está cerrado | 20 % |
 | Demostración | Ejecutas el comando que se te pide y la salida es la esperada | 20 % |
 | Demostración | Explicas una de tus decisiones con tus palabras y respondes a las preguntas sobre ella | 20 % |

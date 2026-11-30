@@ -905,7 +905,7 @@ Es una mini entrevista individual. Cuando se te llame, vienes a la mesa del prof
 | Parte | Criterio | Peso |
 |---|---|---|
 | Documento | Las once evidencias están completas, en texto (salvo las capturas) y cada una con su frase explicativa | 25 % |
-| Documento | Las cinco cuestiones finales están respondidas con corrección y criterio propio | 15 % |
+| Documento | Las cinco cuestiones finales están respondidas, las respuestas son correctas y están explicadas con tus palabras, apoyándote en lo que has hecho en la práctica | 15 % |
 | Demostración | Los dos sitios responden por su nombre desde tu equipo, con `.git` protegido | 20 % |
 | Demostración | Realizas la tarea que se te pide y explicas lo que estás haciendo | 20 % |
 | Demostración | Explicas una de tus decisiones con tus palabras y respondes a las preguntas sobre ella | 20 % |

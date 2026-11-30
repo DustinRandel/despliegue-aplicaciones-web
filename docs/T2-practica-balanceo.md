@@ -332,7 +332,7 @@ Cada evidencia, con **una frase tuya** explicando qué demuestra.
 |---|---|
 | Las nueve evidencias están completas, en texto (salvo las capturas), y muestran el resultado que se pide | 50 % |
 | Cada evidencia lleva una frase tuya que explica qué demuestra | 20 % |
-| Las cinco cuestiones están respondidas con corrección y criterio propio | 30 % |
+| Las cinco cuestiones están respondidas, las respuestas son correctas y están explicadas con tus palabras, apoyándote en lo que has hecho en la práctica | 30 % |
 
 Si en el documento aparecen una máquina o unos dominios que no son los tuyos (el *hostname*, el apellido de los dominios), esa evidencia cuenta como no superada.
 

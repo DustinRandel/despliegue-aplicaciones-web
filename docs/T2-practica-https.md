@@ -24,15 +24,20 @@ VALIDADA el 05/10/2026 (VM Debian 13.7, nginx 1.26.3, OpenSSL 3.5.7, curl 8.21 d
   El curl.exe de Windows (Schannel) habla HTTP/1.1; el navegador, HTTP/2 (se ve en el registro).
 
 Validado en VM el 15/11/2026 (VM importada de DAW-debian.ova con el estado de la P2.1; nginx 1.26.3, OpenSSL 3.5.7,
-curl 8.12.1 de Windows, Chrome 157). Todo funciona tal como está escrito. Cambios:
-  - Apartado 6 y evidencia 9: tras entrar con el navegador, "tail -n 3" del registro muestra las peticiones de CSS,
-    imágenes y fuentes, no el 301 y el 200 de la portada. Ahora se filtra con grep '"GET / ' | tail -n 2.
-  - Apartado 5: el grep 'Protocol' sacaba además dos líneas "    Protocol  : TLSv1.3" del resumen de la sesión.
-    Ahora '^Protocol'; salida real (el orden de las líneas es otro).
-  - Salidas reales actualizadas (ls, x509, curl con el mensaje de error completo). Avisado de los puntos y signos +
-    que imprime openssl al generar la clave.
-PENDIENTE DE CAPTURA: aviso "La conexión no es privada" y visor de certificados. Chrome sin ventana no muestra el
-aviso (falla con ERR_CERT_AUTHORITY_INVALID, comprobado el 15/11): las hace el profesor con su VM.
+curl 8.12.1 de Windows, Chrome 157).
+
+Hecha entera por el profesor el 30/11 y 01/12/2026 como alumno (dominio garcia, Windows, Chrome en inglés,
+curl 8.22.0). Cambios tras sus dudas:
+  - Marca de equipo en cada bloque de comandos ({ .vm } / { .pc }, CSS en extra.css y pdf/dosier-pdf.css) y una
+    frase después de cada salida que dice qué mirar.
+  - Por qué autofirmado y quién firma qué; salida real de los puntos y signos + de openssl.
+  - Comando de web2 y fichero de web2 completos (antes "cambia web1 por web2", fácil de equivocarse).
+  - Pestaña Linux/macOS en el apartado 4. Textos de Chrome en castellano e inglés. Capturas reales.
+  - SNI explicado (sigla, -servername / -noservername, por qué sale web1) y -noservername en la evidencia 8.
+  - Apartado 6 con curl -L: el navegador guarda el 301 y fue directo a https; el grep cogía una línea vieja de la
+    P2.1 (un 304 de octubre). Con curl salen el 301 y el 200 seguidos y con la hora de ahora. curl.exe de Windows:
+    los dos en HTTP/1.1 y 14522 bytes (sin comprimir; Chrome recibe 3875 con gzip y en HTTP/2.0).
+VALIDAR VM: salida de curl en Linux/macOS (apartado 4, -kI): se espera "HTTP/2 200" con cabeceras en minúscula.
 -->
 
 # Práctica 2.2 - HTTPS en Nginx
@@ -55,9 +60,19 @@ aviso (falla con ERR_CERT_AUTHORITY_INVALID, comprobado el 15/11): las hace el p
 
     En los ejemplos aparece `garcia`: escribe **tu** apellido en todos los comandos y ficheros.
 
+!!! info "Dónde se escribe cada comando"
+    Trabajas con dos equipos, y cada bloque de comandos lleva arriba una etiqueta con el suyo:
+
+    - **Máquina virtual (por SSH)**: en la sesión SSH de tu Debian. El *prompt* es el de la máquina, `usuario@debian-tuapellido`.
+    - **Tu ordenador**: en una terminal de tu propio equipo (PowerShell en Windows, Terminal en Linux o macOS) o en su navegador.
+
+    Los apartados 1, 2, 3 y 5 se hacen en la máquina virtual; el 4, en tu ordenador; en el 6 usas los dos. Los bloques sin etiqueta son lo que te tiene que salir o el contenido de un fichero.
+
 ---
 
 ## 1. Dónde van los certificados
+
+Para servir por HTTPS, cada sitio necesita un certificado que demuestre quién es. A partir de él, el navegador y el servidor acuerdan una clave para cifrar la conexión.
 
 Cada sitio HTTPS necesita dos ficheros:
 
@@ -68,18 +83,27 @@ Cada sitio HTTPS necesita dos ficheros:
 
 Crea una carpeta para ellos que solo pueda leer `root`:
 
-```sh
+```sh { .vm }
 sudo mkdir -p /etc/nginx/ssl
 sudo chmod 700 /etc/nginx/ssl
 ```
+
+Los dos comandos no muestran nada si todo va bien.
 
 Nginx puede leerla aunque sus trabajadores sean `www-data`: los certificados los lee el **proceso maestro**, que se ejecuta como `root` (lo viste en el apartado 6 de la teoría).
 
 ## 2. Generar un certificado autofirmado
 
+!!! info "¿Por qué autofirmado?"
+    Un certificado de verdad lo firma una **autoridad de certificación** (CA), como Let's Encrypt, después de comprobar que el dominio es tuyo. Tus dominios `.test` no existen en Internet, así que ninguna CA puede comprobarlo. Por eso lo firmas tú.
+
+    El comando de abajo crea un par de claves, mete la clave pública en el certificado y lo firma con la clave privada **del mismo par**. Con una CA, lo firmaría la clave privada de la CA, cuya clave pública ya viene instalada en el navegador. Es la diferencia entre un DNI, que lo firma la Policía, y un carnet que te haces y te firmas tú mismo: los datos pueden ser ciertos, pero nadie de fuera los garantiza.
+
+    El cifrado es igual de fuerte en los dos casos. Lo único que falta con un autofirmado es que alguien de confianza responda de tu identidad, y por eso avisa el navegador. Para una web real usarías Let's Encrypt, que es gratuito.
+
 Genera el certificado y la clave de `web1` con un solo comando (es una sola orden partida en varias líneas: cópiala entera):
 
-```sh
+```sh { .vm }
 sudo openssl req -x509 -newkey rsa:2048 -nodes -days 365 \
   -keyout /etc/nginx/ssl/web1.garcia.test.key \
   -out /etc/nginx/ssl/web1.garcia.test.crt \
@@ -97,13 +121,29 @@ sudo openssl req -x509 -newkey rsa:2048 -nodes -days 365 \
 | `-subj` | Los datos del titular: país, organización, unidad y **nombre común** (`CN`) |
 | `-addext "subjectAltName=…"` | Los nombres para los que vale el certificado. **Los navegadores actuales solo miran este campo**: sin él, el certificado no vale para tu dominio aunque el `CN` coincida |
 
-Mientras genera la clave, `openssl` escribe una ristra de puntos y signos `+`: está buscando los números primos de la clave RSA. Es normal.
+Mientras genera la clave, `openssl` llena la pantalla de puntos y signos `+`. Te saldrá algo así, distinto cada vez:
 
-Repite el comando para `web2`, cambiando `web1` por `web2` en las **cuatro** líneas en las que aparece.
+```
+.+......+..+++++++++++++++++++++++++++++++++++++++*.......+...+..+.+........+......+...
+.........+......+.......+...+..+...+...+..........+............+.....+...+.+...++++++
+-----
+```
+
+Está buscando los números primos de la clave RSA. Es normal. Cuando termina escribe `-----` y vuelve el *prompt*: el certificado está creado. Si algo falla, lo verás en una línea con texto, no con puntos.
+
+Ahora el de `web2`. Es el mismo comando, con `web2` en los cuatro sitios donde antes ponía `web1`:
+
+```sh { .vm }
+sudo openssl req -x509 -newkey rsa:2048 -nodes -days 365 \
+  -keyout /etc/nginx/ssl/web2.garcia.test.key \
+  -out /etc/nginx/ssl/web2.garcia.test.crt \
+  -subj "/C=ES/O=2DAW/OU=Despliegue - Garcia/CN=web2.garcia.test" \
+  -addext "subjectAltName=DNS:web2.garcia.test"
+```
 
 Comprueba que tienes los cuatro ficheros:
 
-```sh
+```sh { .vm }
 sudo ls -l /etc/nginx/ssl
 ```
 
@@ -115,9 +155,11 @@ total 16
 -rw------- 1 root root 1704 Nov 15 19:32 web2.garcia.test.key
 ```
 
+Mira los permisos de la primera columna: los `.crt` los puede leer cualquiera (`rw-r--r--`), y las `.key` solo `root` (`rw-------`). Es lo que corresponde a la tabla del apartado 1.
+
 ### Qué hay dentro de un certificado
 
-```sh
+```sh { .vm }
 sudo openssl x509 -in /etc/nginx/ssl/web1.garcia.test.crt -noout -subject -issuer -dates -ext subjectAltName
 ```
 
@@ -130,15 +172,22 @@ X509v3 Subject Alternative Name:
     DNS:web1.garcia.test
 ```
 
+| Línea | Qué es |
+|---|---|
+| `subject` | El titular: para quién es el certificado |
+| `issuer` | Quién lo firma |
+| `notBefore` / `notAfter` | Desde cuándo y hasta cuándo vale |
+| `Subject Alternative Name` | Los nombres de dominio para los que vale |
+
 Las fechas van en hora GMT: una hora menos que en España en invierno.
 
-Fíjate en que **`subject` e `issuer` son iguales**: el titular del certificado y quien lo firma son la misma persona, tú. Eso es exactamente lo que significa "autofirmado", y es la razón por la que el navegador no se va a fiar.
+Fíjate en que **`subject` e `issuer` son iguales**: el titular del certificado y quien lo firma son la misma persona, tú. Eso es exactamente lo que significa «autofirmado», y es la razón por la que el navegador no se va a fiar.
 
 ## 3. Configurar HTTPS en el sitio
 
 Edita la configuración de `web1`:
 
-```sh
+```sh { .vm }
 sudo nano /etc/nginx/sites-available/web1.garcia.test
 ```
 
@@ -188,15 +237,67 @@ server {
 
 El segundo bloque es tu configuración de la práctica 2.1, con tres cambios: el puerto, la línea `http2` y las dos líneas del certificado.
 
-Haz lo mismo con `web2`, con sus propios ficheros de certificado. Después, comprueba y recarga:
+Ahora `web2`, con sus propios ficheros de certificado:
 
-```sh
+```sh { .vm }
+sudo nano /etc/nginx/sites-available/web2.garcia.test
+```
+
+Es el mismo fichero con `web2` en lugar de `web1` en todos los sitios (los dos `server_name`, el certificado, la clave, el `root` y los dos registros):
+
+```nginx
+server {
+    listen 80;
+    listen [::]:80;
+    server_name web2.garcia.test;
+
+    access_log /var/log/nginx/web2.access.log;
+
+    return 301 https://$host$request_uri;
+}
+
+server {
+    listen 443 ssl;
+    listen [::]:443 ssl;
+    http2 on;
+
+    server_name web2.garcia.test;
+
+    ssl_certificate     /etc/nginx/ssl/web2.garcia.test.crt;
+    ssl_certificate_key /etc/nginx/ssl/web2.garcia.test.key;
+
+    root /var/www/web2.garcia.test/html;
+    index index.html;
+
+    access_log /var/log/nginx/web2.access.log;
+    error_log  /var/log/nginx/web2.error.log;
+
+    location / {
+        try_files $uri $uri/ =404;
+    }
+
+    location ~ /\.git {
+        deny all;
+    }
+}
+```
+
+Después, comprueba y recarga:
+
+```sh { .vm }
 sudo nginx -t && sudo systemctl reload nginx
 ```
 
+```
+nginx: the configuration file /etc/nginx/nginx.conf syntax is ok
+nginx: configuration file /etc/nginx/nginx.conf test is successful
+```
+
+Las dos líneas tienen que acabar en `ok` y `successful`. Si sale un error, te dice el fichero y la línea: corrígelo antes de seguir, porque con un error `reload` no se ejecuta.
+
 Y comprueba que Nginx escucha ahora también en el 443:
 
-```sh
+```sh { .vm }
 sudo ss -tlnp | grep nginx
 ```
 
@@ -207,13 +308,23 @@ LISTEN 0  511     [::]:80      [::]:*  users:(...)
 LISTEN 0  511     [::]:443     [::]:*  users:(...)
 ```
 
+Busca el `:443` en la cuarta columna, en IPv4 (`0.0.0.0`) y en IPv6 (`[::]`). El orden de las líneas puede cambiar, y los `pid` serán otros.
+
 ## 4. Probar desde tu ordenador
 
 ### La redirección
 
-```powershell
-curl.exe -I http://web1.garcia.test
-```
+=== "Windows (PowerShell)"
+
+    ```powershell { .pc }
+    curl.exe -I http://web1.garcia.test
+    ```
+
+=== "Linux / macOS"
+
+    ```sh { .pc }
+    curl -I http://web1.garcia.test
+    ```
 
 ```
 HTTP/1.1 301 Moved Permanently
@@ -225,28 +336,53 @@ Connection: keep-alive
 Location: https://web1.garcia.test/
 ```
 
-El servidor responde `301` y la cabecera `Location` dice adónde ir.
+El servidor responde `301` en la primera línea, y la cabecera `Location` dice adónde ir: la misma dirección con `https://`.
 
 ### HTTPS con `curl`
 
-```powershell
-curl.exe -I https://web1.garcia.test
-```
+=== "Windows (PowerShell)"
 
-```
-curl: (60) schannel: SEC_E_UNTRUSTED_ROOT (0x80090325) - The certificate chain was issued by an authority that is not trusted.
-More details here: https://curl.se/docs/sslcerts.html
+    ```powershell { .pc }
+    curl.exe -I https://web1.garcia.test
+    ```
 
-curl failed to verify the legitimacy of the server and therefore could not
-establish a secure connection to it. To learn more about this situation and
-how to fix it, please visit the webpage mentioned above.
-```
+    ```
+    curl: (60) schannel: SEC_E_UNTRUSTED_ROOT (0x80090325) - The certificate chain was issued by an authority that is not trusted.
+    More details here: https://curl.se/docs/sslcerts.html
 
-`curl` se niega: no conoce a quien ha firmado el certificado. Es el comportamiento correcto. Para probar a pesar de ello, la opción `-k` le dice que no compruebe el certificado (**solo** para pruebas con certificados propios):
+    curl failed to verify the legitimacy of the server and therefore could not
+    establish a secure connection to it. To learn more about this situation and
+    how to fix it, please visit the webpage mentioned above.
+    ```
 
-```powershell
-curl.exe -kI https://web1.garcia.test
-```
+=== "Linux / macOS"
+
+    ```sh { .pc }
+    curl -I https://web1.garcia.test
+    ```
+
+    ```
+    curl: (60) SSL certificate problem: self-signed certificate
+    More details here: https://curl.se/docs/sslcerts.html
+
+    curl failed to verify the legitimacy of the server and therefore could not
+    establish a secure connection to it. To learn more about this situation and
+    how to fix it, please visit the webpage mentioned above.
+    ```
+
+`curl` se niega: no conoce a quien ha firmado el certificado (`untrusted root` en Windows, `self-signed certificate` en Linux y macOS). Es el comportamiento correcto. Para probar a pesar de ello, la opción `-k` le dice que no compruebe el certificado (**solo** para pruebas con certificados propios):
+
+=== "Windows (PowerShell)"
+
+    ```powershell { .pc }
+    curl.exe -kI https://web1.garcia.test
+    ```
+
+=== "Linux / macOS"
+
+    ```sh { .pc }
+    curl -kI https://web1.garcia.test
+    ```
 
 ```
 HTTP/1.1 200 OK
@@ -260,26 +396,30 @@ ETag: "6af9f8d2-38ba"
 Accept-Ranges: bytes
 ```
 
+Ahora sí: `200 OK`, la portada llega por HTTPS. En Linux y macOS es probable que la primera línea sea `HTTP/2 200` y las cabeceras salgan en minúscula: es la misma respuesta, por HTTP/2.
+
 ### HTTPS en el navegador
 
-Entra en `http://web1.garcia.test`. El navegador te llevará solo a `https://` y te mostrará un aviso a pantalla completa: **"La conexión no es privada"**.
+En el navegador de tu ordenador, entra en `http://web1.garcia.test`. Te llevará solo a `https://` y te mostrará un aviso a pantalla completa: **«La conexión no es privada»** (*Your connection is not private*).
 
-<!-- PENDIENTE: captura del aviso -->
+El aviso dice exactamente lo que ya sabes: el certificado no lo firma ninguna autoridad en la que el navegador confíe (`NET::ERR_CERT_AUTHORITY_INVALID`). Como lo has generado tú y sabes que es tuyo, puedes continuar. Pulsa **Configuración avanzada** (*Advanced*) y abajo aparecerá **Acceder a web1.garcia.test (sitio no seguro)** (*Proceed to web1.garcia.test (unsafe)*).
 
-El aviso dice exactamente lo que ya sabes: el certificado no lo firma ninguna autoridad en la que el navegador confíe. Como lo has generado tú y sabes que es tuyo, puedes continuar: **Configuración avanzada → Acceder a web1.garcia.test (sitio no seguro)**.
+![Aviso de Chrome con la configuración avanzada abierta](img/T2-https-aviso.png)
 
-Ya dentro, pulsa en el icono de la izquierda de la barra de direcciones y abre los datos del certificado. Comprueba que son los tuyos: el nombre del sitio, tu apellido en la unidad organizativa y las fechas de validez.
+En ese mismo texto hay un enlace **Ver certificado** (*View Certificate*) que abre los datos del certificado. Si ya has entrado, también llegas a ellos desde el icono de la izquierda de la barra de direcciones. Comprueba que son los tuyos: el nombre del sitio, tu apellido en la unidad organizativa (`OU`) y las fechas de validez.
 
-<!-- PENDIENTE: captura del visor de certificados -->
+![Visor de certificados de Chrome con el certificado de web2](img/T2-https-certificado.png)
+
+Como en el apartado 2, el titular (*Issued To*) y quien lo firma (*Issued By*) son iguales. Las fechas salen en la hora de tu ordenador.
 
 !!! warning "En el mundo real, nunca"
     Aceptar la excepción tiene sentido aquí porque **tú** has creado el certificado. En una web ajena, ese aviso puede significar que alguien se ha puesto en medio de tu conexión. Es el mismo caso que la huella de SSH de la práctica 1.1: si no sabes por qué cambia, no continúes.
 
 ## 5. El saludo TLS, visto desde dentro
 
-`openssl s_client` hace de cliente TLS y te enseña lo que se negocia. Desde la sesión SSH de tu máquina:
+`openssl s_client` hace de cliente TLS y te enseña lo que se negocia. Se lanza en la máquina virtual, que se conecta a sí misma (`localhost`):
 
-```sh
+```sh { .vm }
 openssl s_client -connect localhost:443 -servername web1.garcia.test </dev/null 2>/dev/null | grep -E '^subject|^issuer|^Protocol|Cipher is|Negotiated TLS1.3 group'
 ```
 
@@ -290,6 +430,8 @@ Negotiated TLS1.3 group: X25519MLKEM768
 New, TLSv1.3, Cipher is TLS_AES_256_GCM_SHA384
 Protocol: TLSv1.3
 ```
+
+El orden de las líneas puede variar. Lo que importa es que salgan las cinco:
 
 | Línea | Qué te dice | Dónde está en la teoría |
 |---|---|---|
@@ -303,9 +445,18 @@ Protocol: TLSv1.3
 
 ### SNI: un certificado para cada nombre
 
-Las dos webs están en la misma IP y el mismo puerto 443. ¿Cómo sabe Nginx qué certificado enviar, si todavía no ha visto la cabecera `Host`? Porque el cliente lo anuncia en el primer mensaje del saludo (SNI). La opción `-servername` es justo eso:
+Las dos webs están en la misma IP y el mismo puerto 443, y cada una tiene su certificado. Nginx tiene que elegir cuál enviar al principio del saludo, antes de que haya cifrado. Pero el nombre del sitio, la cabecera `Host`, viaja dentro de la petición HTTP, que ya va cifrada. ¿Cómo lo sabe entonces?
 
-```sh
+Porque el cliente lo anuncia en el primer mensaje del saludo, todavía sin cifrar: «vengo a por `web2.garcia.test`». Es la **SNI** (*Server Name Indication*, «indicación del nombre del servidor»). Funciona como la recepción de un edificio con dos empresas: si dices a quién vienes, te atiende esa empresa; si no lo dices, te atiende la primera.
+
+Con `openssl s_client` puedes probar las dos cosas:
+
+- `-servername web2.garcia.test` envía el nombre `web2.garcia.test` en el saludo.
+- `-noservername` no envía ningún nombre, como haría un cliente muy antiguo.
+
+Lanza los dos en la máquina virtual:
+
+```sh { .vm }
 openssl s_client -connect localhost:443 -servername web2.garcia.test </dev/null 2>/dev/null | grep '^subject'
 openssl s_client -connect localhost:443 -noservername </dev/null 2>/dev/null | grep '^subject'
 ```
@@ -315,30 +466,69 @@ subject=C=ES, O=2DAW, OU=Despliegue - Garcia, CN=web2.garcia.test
 subject=C=ES, O=2DAW, OU=Despliegue - Garcia, CN=web1.garcia.test
 ```
 
-Con `web2` llega el certificado de `web2`. Sin nombre (`-noservername`), Nginx no sabe qué sitio quieres y presenta el del sitio por defecto del puerto 443.
+Mira el `CN` de cada línea. Con el nombre de `web2`, llega el certificado de `web2`. Sin nombre, Nginx no sabe qué sitio quieres y presenta el del sitio por defecto del puerto 443. Como no has marcado ninguno con `default_server`, es el primero que carga, y Nginx lee `sites-enabled` por orden alfabético: `web1`. Si los dos comandos te dan el mismo `CN`, Nginx no está eligiendo el certificado por el nombre: revisa el `server_name` y el `ssl_certificate` de cada sitio.
 
 ## 6. Los registros
 
-Entra en `http://web1.garcia.test` desde el navegador (con `http://`) y mira el registro. Además de la portada, el navegador pide el CSS, las imágenes y las fuentes de la página, así que las últimas líneas serán de esos ficheros. Quédate solo con las peticiones de la portada (`GET /`):
+Cada vez que alguien entra en `web1`, Nginx apunta una línea en `/var/log/nginx/web1.access.log`. Vas a generar una visita por `http://` desde tu ordenador y ver qué queda apuntado.
 
-```sh
+Hazla con `curl`, que no guarda nada entre una visita y otra. La opción `-L` le dice que siga la redirección, como haría el navegador, y `-o` tira la página, que aquí no te interesa:
+
+=== "Windows (PowerShell)"
+
+    ```powershell { .pc }
+    curl.exe -skL -o NUL http://web1.garcia.test
+    ```
+
+=== "Linux / macOS"
+
+    ```sh { .pc }
+    curl -skL -o /dev/null http://web1.garcia.test
+    ```
+
+    En Linux y macOS es `-o /dev/null`. Con `-o NUL` se crearía un archivo llamado `NUL` en tu carpeta.
+
+No muestra nada. Ahora mira el registro. Quédate solo con las peticiones de la portada (`GET /`) y, de ellas, las dos últimas:
+
+```sh { .vm }
 sudo grep '"GET / ' /var/log/nginx/web1.access.log | tail -n 2
 ```
 
 ```
-192.168.56.1 - - [15/Nov/2026:19:32:55 +0100] "GET / HTTP/1.1" 301 162 "-" "Mozilla/5.0 (...)"
-192.168.56.1 - - [15/Nov/2026:19:32:55 +0100] "GET / HTTP/2.0" 200 3875 "-" "Mozilla/5.0 (...)"
+192.168.56.1 - - [01/Dec/2026:00:34:52 +0100] "GET / HTTP/1.1" 301 162 "-" "curl/8.22.0"
+192.168.56.1 - - [01/Dec/2026:00:34:53 +0100] "GET / HTTP/1.1" 200 14522 "-" "curl/8.22.0"
 ```
 
-Primero la petición que llegó por HTTP y recibió el `301`; después la que llegó por HTTPS y recibió el `200`. Fíjate en la versión: la primera es `HTTP/1.1` y la segunda `HTTP/2.0`. En cuanto hay cifrado, el navegador pasa a HTTP/2.
+Una sola visita deja **dos** líneas. Primero `curl` pidió por HTTP (puerto 80) y recibió el `301`. Después siguió la `Location` y repitió la petición por HTTPS (puerto 443), que recibió el `200`. Las dos van al mismo `web1.access.log` porque los dos bloques `server` usan ese registro.
+
+Cada línea se lee así, de izquierda a derecha:
+
+| Campo | En la primera línea | Qué es |
+|---|---|---|
+| IP del cliente | `192.168.56.1` | Tu ordenador, visto desde la máquina virtual |
+| Fecha y hora | `01/Dec/2026:00:34:52 +0100` | Cuándo llegó la petición |
+| Petición | `GET / HTTP/1.1` | El método, la ruta y la versión de HTTP |
+| Código | `301` | La respuesta del servidor |
+| Bytes | `162` | El tamaño de lo que se envió |
+| Cliente | `curl/8.22.0` | El programa que hizo la petición |
+
+!!! warning "Mira la fecha y la hora"
+    Las dos líneas tienen que ser **de ahora** y casi de la misma hora. Si una es de otro día, es una visita antigua, por ejemplo de la práctica 2.1. Repite el `curl` y vuelve a mirar.
+
+!!! info "Si entras con el navegador"
+    También puedes generar la visita entrando en `http://web1.garcia.test` con el navegador, pero los navegadores recuerdan el `301`: si ya habías entrado, van directos a `https://` y no queda ningún `301` nuevo en el registro. En ese caso, usa una ventana de incógnito.
+
+    Con el navegador el `200` sale como `HTTP/2.0`, porque los navegadores pasan a HTTP/2 en cuanto hay cifrado, y con menos bytes (unos 3875), porque piden la página comprimida. `curl` no la pide comprimida, y el de Windows se queda en `HTTP/1.1`.
 
 ## 7. Haz una instantánea
 
-```sh
+Apaga la máquina:
+
+```sh { .vm }
 sudo poweroff
 ```
 
-En VirtualBox, toma la instantánea `p2.2-https`.
+En VirtualBox, en tu ordenador, toma la instantánea `p2.2-https`.
 
 ---
 
@@ -369,15 +559,15 @@ Un **PDF** llamado `P2.2-Apellido-Nombre.pdf` con portada, las evidencias de la 
 
 | # | Qué hay que demostrar | Dónde | Comando cuya salida se pega |
 |---|---|---|---|
-| 1 | Los certificados y claves existen, y la carpeta está protegida | Debian | `sudo ls -la /etc/nginx/ssl` |
-| 2 | El certificado de `web1` es tuyo y autofirmado | Debian | `sudo openssl x509 -in /etc/nginx/ssl/web1.tuapellido.test.crt -noout -subject -issuer -dates -ext subjectAltName` |
-| 3 | La configuración de `web1` con los dos bloques | Debian | `cat /etc/nginx/sites-available/web1.tuapellido.test` |
-| 4 | La configuración es correcta | Debian | `sudo nginx -t` |
-| 5 | Nginx escucha en 80 y 443 | Debian | `sudo ss -tlnp` (las líneas de `nginx`) |
-| 6 | HTTP redirige a HTTPS en los dos sitios | Tu ordenador | `curl.exe -I http://web1.tuapellido.test` y lo mismo con `web2` |
-| 7 | HTTPS responde en los dos sitios | Tu ordenador | `curl.exe -kI https://web1.tuapellido.test` y lo mismo con `web2` |
-| 8 | TLS 1.3 y SNI | Debian | Los dos `openssl s_client` del apartado 5, con `web1` y con `web2` |
-| 9 | El registro muestra la redirección | Debian | El `grep` del apartado 6 sobre `web1.access.log` (un `301` seguido de un `200`) |
+| 1 | Los certificados y claves existen, y la carpeta está protegida | Máquina virtual | `sudo ls -la /etc/nginx/ssl` |
+| 2 | El certificado de `web1` es tuyo y autofirmado | Máquina virtual | `sudo openssl x509 -in /etc/nginx/ssl/web1.tuapellido.test.crt -noout -subject -issuer -dates -ext subjectAltName` |
+| 3 | La configuración de `web1` con los dos bloques | Máquina virtual | `cat /etc/nginx/sites-available/web1.tuapellido.test` |
+| 4 | La configuración es correcta | Máquina virtual | `sudo nginx -t` |
+| 5 | Nginx escucha en 80 y 443 | Máquina virtual | `sudo ss -tlnp` (las líneas de `nginx`) |
+| 6 | HTTP redirige a HTTPS en los dos sitios | Tu ordenador | `curl.exe -I http://web1.tuapellido.test` y lo mismo con `web2` (en Linux o macOS, `curl`) |
+| 7 | HTTPS responde en los dos sitios | Tu ordenador | `curl.exe -kI https://web1.tuapellido.test` y lo mismo con `web2` (en Linux o macOS, `curl`) |
+| 8 | TLS 1.3 y SNI | Máquina virtual | Los `openssl s_client` del apartado 5: el primero con `web1`, y los dos de SNI (con `-servername web2…` y con `-noservername`) |
+| 9 | El registro muestra la redirección | Máquina virtual | El `grep` del apartado 6 sobre `web1.access.log`, después del `curl` (un `301` seguido de un `200`, los dos de ahora) |
 | 10 | El certificado en el navegador | Tu ordenador | **Captura** del visor de certificados con tus datos |
 
 Cada evidencia, con **una frase tuya** explicando qué demuestra.
@@ -388,7 +578,7 @@ Cada evidencia, con **una frase tuya** explicando qué demuestra.
 |---|---|
 | Las diez evidencias están completas, en texto (salvo la captura), y muestran el resultado que se pide | 50 % |
 | Cada evidencia lleva una frase tuya que explica qué demuestra | 20 % |
-| Las cinco cuestiones están respondidas con corrección y criterio propio | 30 % |
+| Las cinco cuestiones están respondidas, las respuestas son correctas y están explicadas con tus palabras, apoyándote en lo que has hecho en la práctica | 30 % |
 
 Si en el documento aparecen una máquina o unos dominios que no son los tuyos (el *hostname*, el apellido de los dominios), esa evidencia cuenta como no superada.
 
@@ -403,6 +593,6 @@ Si en el documento aparecen una máquina o unos dominios que no son los tuyos (e
 
 ## Referencias
 
-- [Documentación de Nginx — Configurar servidores HTTPS](https://nginx.org/en/docs/http/configuring_https_servers.html)
-- [OpenSSL — `req`](https://docs.openssl.org/master/man1/openssl-req/) y [`s_client`](https://docs.openssl.org/master/man1/openssl-s_client/)
-- [MDN — Strict-Transport-Security (HSTS)](https://developer.mozilla.org/es/docs/Web/HTTP/Reference/Headers/Strict-Transport-Security), para cuando tengas un certificado de verdad
+- [Documentación de Nginx: configurar servidores HTTPS](https://nginx.org/en/docs/http/configuring_https_servers.html)
+- [OpenSSL: `req`](https://docs.openssl.org/master/man1/openssl-req/) y [`s_client`](https://docs.openssl.org/master/man1/openssl-s_client/)
+- [MDN: Strict-Transport-Security (HSTS)](https://developer.mozilla.org/es/docs/Web/HTTP/Reference/Headers/Strict-Transport-Security), para cuando tengas un certificado de verdad
