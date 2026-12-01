@@ -100,7 +100,7 @@ No confundas el `401` con el `403`:
 
 ## 2. Crear los usuarios
 
-Vas a crear dos usuarios: el primero con **tu nombre** y el segundo con **tu primer apellido**, los dos en minúsculas y sin tildes. En los ejemplos son `ana` y `garcia`: cámbialos por los tuyos en todos los comandos.
+Vas a crear dos usuarios: el primero con **tu nombre** y el segundo con **tu primer apellido**, los dos en minúsculas y sin tildes. En los ejemplos son `dustin` y `garcia`: cámbialos por los tuyos en todos los comandos.
 
 Las contraseñas no se guardan tal cual, sino su **hash**.
 
@@ -121,7 +121,7 @@ sudo apt install apache2-utils
 Crea el fichero con el primer usuario:
 
 ```sh { .vm }
-sudo htpasswd -c -B /etc/nginx/.htpasswd ana
+sudo htpasswd -c -B /etc/nginx/.htpasswd dustin
 ```
 
 | Opción | Qué hace |
@@ -132,7 +132,7 @@ sudo htpasswd -c -B /etc/nginx/.htpasswd ana
 Te pedirá la contraseña dos veces. Mientras la escribes no se ve nada, ni siquiera asteriscos: es normal. Si las dos coinciden, responde:
 
 ```
-Adding password for user ana
+Adding password for user dustin
 ```
 
 Ahora el segundo usuario, **sin** `-c`, porque el fichero ya existe:
@@ -159,7 +159,7 @@ sudo cat /etc/nginx/.htpasswd
 ```
 
 ```
-ana:$2y$05$t.a7gZP1RSQjjPlVmfEDZ.cu/okQS9Yo0x3t2KtQaS8Ch97uw5b0C
+dustin:$2y$05$j44foC/rs6gWmr4pE5YAFOtB18qbD6Xac7bA4CndjlR2H3g0bBfV2
 garcia:$2y$05$bLVXsPT.zrFdngCi1IjToOW.Zr9j/yha06/eOspljIG7shkY.O/QG
 ```
 
@@ -301,7 +301,7 @@ Abre una **ventana de incógnito** en tu ordenador y entra en `https://web2.garc
 
 Chrome no enseña el nombre de la zona («Zona privada de web2»), solo la dirección. Si tienes Chrome en inglés, pone *Sign in*, *Username* y *Password*; en castellano, *Iniciar sesión*, *Nombre de usuario* y *Contraseña*.
 
-Entra con tu primer usuario (`ana` y `daw1234` en el ejemplo): sale la página de `web2`. Abre otra ventana de incógnito y entra con el segundo (`garcia` y `daw5678`): también tiene que funcionar.
+Entra con tu primer usuario (`dustin` y `daw1234` en el ejemplo): sale la página de `web2`. Abre otra ventana de incógnito y entra con el segundo (`garcia` y `daw5678`): también tiene que funcionar.
 
 !!! tip "El navegador recuerda la contraseña y la página"
     Una vez que entras, el navegador guarda el usuario y la contraseña y no te los vuelve a pedir. Además guarda una copia de las páginas que ha visto (la **caché**), y a veces te la enseña sin preguntar al servidor. Las dos cosas hacen que una prueba parezca que no funciona cuando sí funciona.
@@ -322,8 +322,8 @@ Ahora haz cuatro pruebas desde una terminal de tu ordenador. La opción `-I` pid
 
     ```powershell { .pc }
     curl.exe -kI https://web2.garcia.test
-    curl.exe -kI -u ana:daw5678 https://web2.garcia.test
-    curl.exe -kI -u ana:daw1234 https://web2.garcia.test
+    curl.exe -kI -u dustin:daw5678 https://web2.garcia.test
+    curl.exe -kI -u dustin:daw1234 https://web2.garcia.test
     curl.exe -kI -u nadie:loquesea https://web2.garcia.test
     ```
 
@@ -331,8 +331,8 @@ Ahora haz cuatro pruebas desde una terminal de tu ordenador. La opción `-I` pid
 
     ```sh { .pc }
     curl -kI https://web2.garcia.test
-    curl -kI -u ana:daw5678 https://web2.garcia.test
-    curl -kI -u ana:daw1234 https://web2.garcia.test
+    curl -kI -u dustin:daw5678 https://web2.garcia.test
+    curl -kI -u dustin:daw1234 https://web2.garcia.test
     curl -kI -u nadie:loquesea https://web2.garcia.test
     ```
 
@@ -362,8 +362,8 @@ Se han quitado algunas cabeceras (`Date`, `Connection`…) para que se vea mejor
 | Prueba | Respuesta | Por qué |
 |---|---|---|
 | Sin usuario | `401` y `WWW-Authenticate` | Nginx te pide que te identifiques. Esa cabecera es la que hace que el navegador enseñe la ventana |
-| `ana` con la contraseña de `garcia` | `401` | Nginx comprueba la contraseña de **cada** usuario: no vale cualquiera de las del fichero |
-| `ana` con su contraseña | `200 OK` | Te deja pasar |
+| `dustin` con la contraseña de `garcia` | `401` | Nginx comprueba la contraseña de **cada** usuario: no vale cualquiera de las del fichero |
+| `dustin` con su contraseña | `200 OK` | Te deja pasar |
 | `nadie`, un usuario que no existe | `401` | No está en el fichero |
 
 Fíjate también en el tamaño (`Content-Length`): el `401` pesa 172 bytes, que es la página de error de Nginx; el `200`, 8654, que es la portada de `web2` de verdad.
@@ -379,11 +379,11 @@ sudo tail -n 2 /var/log/nginx/web2.error.log
 
 ```
 192.168.56.1 - - [15/Nov/2026:19:33:50 +0100] "HEAD / HTTP/1.1" 401 0 "-" "curl/8.12.1"
-192.168.56.1 - ana [15/Nov/2026:19:33:50 +0100] "HEAD / HTTP/1.1" 401 0 "-" "curl/8.12.1"
-192.168.56.1 - ana [15/Nov/2026:19:33:50 +0100] "HEAD / HTTP/1.1" 200 0 "-" "curl/8.12.1"
+192.168.56.1 - dustin [15/Nov/2026:19:33:50 +0100] "HEAD / HTTP/1.1" 401 0 "-" "curl/8.12.1"
+192.168.56.1 - dustin [15/Nov/2026:19:33:50 +0100] "HEAD / HTTP/1.1" 200 0 "-" "curl/8.12.1"
 192.168.56.1 - nadie [15/Nov/2026:19:33:50 +0100] "HEAD / HTTP/1.1" 401 0 "-" "curl/8.12.1"
 
-2026/11/15 19:33:50 [error] 1235#1235: *17 user "ana": password mismatch, client: 192.168.56.1, server: web2.garcia.test, request: "HEAD / HTTP/1.1", host: "web2.garcia.test"
+2026/11/15 19:33:50 [error] 1235#1235: *17 user "dustin": password mismatch, client: 192.168.56.1, server: web2.garcia.test, request: "HEAD / HTTP/1.1", host: "web2.garcia.test"
 2026/11/15 19:33:50 [error] 1234#1234: *19 user "nadie" was not found in "/etc/nginx/.htpasswd", client: 192.168.56.1, server: web2.garcia.test, request: "HEAD / HTTP/1.1", host: "web2.garcia.test"
 ```
 
@@ -405,7 +405,7 @@ Vas a ver con tus propios ojos qué lleva la cabecera `Authorization`.
 ### Ver qué envía curl
 
 ```sh { .vm }
-curl -vsk -u ana:daw1234 --resolve web2.garcia.test:443:127.0.0.1 https://web2.garcia.test -o /dev/null 2>&1 | grep -i '> authorization'
+curl -vsk -u dustin:daw1234 --resolve web2.garcia.test:443:127.0.0.1 https://web2.garcia.test -o /dev/null 2>&1 | grep -i '> authorization'
 ```
 
 Es largo, pero cada trozo hace una cosa:
@@ -415,7 +415,7 @@ Es largo, pero cada trozo hace una cosa:
 | `-v` | Enseña toda la conversación con el servidor. Las líneas que empiezan por `>` son lo que **envía** `curl` |
 | `-s` | Quita la barra de progreso |
 | `-k` | Acepta el certificado autofirmado |
-| `-u ana:daw1234` | Tu usuario y tu contraseña |
+| `-u dustin:daw1234` | Tu usuario y tu contraseña |
 | `--resolve web2.garcia.test:443:127.0.0.1` | Le dice a qué IP conectar (ver el recuadro de abajo) |
 | `-o /dev/null` | Tira la página: no la necesitas |
 | `2>&1 \| grep -i '> authorization'` | De toda la conversación, se queda solo con la línea de la cabecera `Authorization` |
@@ -424,7 +424,7 @@ Es largo, pero cada trozo hace una cosa:
     La máquina virtual no tiene tu fichero `hosts`, así que no sabe que `web2.garcia.test` es ella misma: sin esta opción, `curl` no llega a conectar y no verías nada. `--resolve` le dice a qué IP conectar para ese nombre y ese puerto, sin tocar ningún fichero. `127.0.0.1` es siempre el propio equipo.
 
 ```
-> Authorization: Basic YW5hOmRhdzEyMzQ=
+> Authorization: Basic ZHVzdGluOmRhdzEyMzQ=
 ```
 
 Sale una sola línea: con `-u`, `curl` manda la cabecera desde la primera petición, sin esperar al `401`. El texto del final es tu usuario y tu contraseña, disfrazados. El tuyo será distinto del ejemplo, porque depende de tu usuario y de tu contraseña.
@@ -434,11 +434,11 @@ Sale una sola línea: con `-u`, `curl` manda la cabecera desde la primera petici
 Copia lo que va después de `Basic` y descodifícalo:
 
 ```sh { .vm }
-echo 'YW5hOmRhdzEyMzQ=' | base64 -d; echo
+echo 'ZHVzdGluOmRhdzEyMzQ=' | base64 -d; echo
 ```
 
 ```
-ana:daw1234
+dustin:daw1234
 ```
 
 Sale tu usuario, dos puntos y tu contraseña, todo legible, y no has necesitado ninguna clave para sacarlo.
@@ -493,7 +493,7 @@ Ahora solo te interesa el código de respuesta: `-o` tira la página y `-w "%{ht
     ```powershell { .pc }
     curl.exe -sSk -o NUL -w "%{http_code}\n" https://web2.garcia.test/
     curl.exe -sSk -o NUL -w "%{http_code}\n" https://web2.garcia.test/elements.html
-    curl.exe -sSk -o NUL -w "%{http_code}\n" -u ana:daw1234 https://web2.garcia.test/elements.html
+    curl.exe -sSk -o NUL -w "%{http_code}\n" -u dustin:daw1234 https://web2.garcia.test/elements.html
     ```
 
 === "Linux / macOS"
@@ -501,7 +501,7 @@ Ahora solo te interesa el código de respuesta: `-o` tira la página y `-w "%{ht
     ```sh { .pc }
     curl -sSk -o /dev/null -w "%{http_code}\n" https://web2.garcia.test/
     curl -sSk -o /dev/null -w "%{http_code}\n" https://web2.garcia.test/elements.html
-    curl -sSk -o /dev/null -w "%{http_code}\n" -u ana:daw1234 https://web2.garcia.test/elements.html
+    curl -sSk -o /dev/null -w "%{http_code}\n" -u dustin:daw1234 https://web2.garcia.test/elements.html
     ```
 
     En Linux y macOS es `-o /dev/null`. Con `-o NUL` se crearía un archivo llamado `NUL` en tu carpeta.
@@ -533,7 +533,7 @@ Si quieres verlo en el registro, en la máquina virtual:
 sudo tail -n 3 /var/log/nginx/web2.access.log
 ```
 
-Las peticiones a la portada llevan un `-` donde iría el usuario. La de `elements.html` con tu usuario lleva `ana`.
+Las peticiones a la portada llevan un `-` donde iría el usuario. La de `elements.html` con tu usuario lleva `dustin`.
 
 ## 6. Control de acceso por IP
 
@@ -673,22 +673,22 @@ Prueba desde tu ordenador sin usuario, con una contraseña mala y con la buena:
 
     ```powershell { .pc }
     curl.exe -sSk -o NUL -w "%{http_code}\n" https://web1.garcia.test/
-    curl.exe -sSk -o NUL -w "%{http_code}\n" -u ana:daw5678 https://web1.garcia.test/
-    curl.exe -sSk -o NUL -w "%{http_code}\n" -u ana:daw1234 https://web1.garcia.test/
+    curl.exe -sSk -o NUL -w "%{http_code}\n" -u dustin:daw5678 https://web1.garcia.test/
+    curl.exe -sSk -o NUL -w "%{http_code}\n" -u dustin:daw1234 https://web1.garcia.test/
     ```
 
 === "Linux / macOS"
 
     ```sh { .pc }
     curl -sSk -o /dev/null -w "%{http_code}\n" https://web1.garcia.test/
-    curl -sSk -o /dev/null -w "%{http_code}\n" -u ana:daw5678 https://web1.garcia.test/
-    curl -sSk -o /dev/null -w "%{http_code}\n" -u ana:daw1234 https://web1.garcia.test/
+    curl -sSk -o /dev/null -w "%{http_code}\n" -u dustin:daw5678 https://web1.garcia.test/
+    curl -sSk -o /dev/null -w "%{http_code}\n" -u dustin:daw1234 https://web1.garcia.test/
     ```
 
 Y desde la máquina virtual, con la contraseña buena:
 
 ```sh { .vm }
-curl -sSk --resolve web1.garcia.test:443:127.0.0.1 -o /dev/null -w "%{http_code}\n" -u ana:daw1234 https://web1.garcia.test/
+curl -sSk --resolve web1.garcia.test:443:127.0.0.1 -o /dev/null -w "%{http_code}\n" -u dustin:daw1234 https://web1.garcia.test/
 ```
 
 | Prueba | ¿En la lista? | ¿Contraseña buena? | Código |
@@ -732,7 +732,7 @@ Desde la máquina virtual, sin usuario y con la contraseña buena:
 
 ```sh { .vm }
 curl -sSk --resolve web1.garcia.test:443:127.0.0.1 -o /dev/null -w "%{http_code}\n" https://web1.garcia.test/
-curl -sSk --resolve web1.garcia.test:443:127.0.0.1 -o /dev/null -w "%{http_code}\n" -u ana:daw1234 https://web1.garcia.test/
+curl -sSk --resolve web1.garcia.test:443:127.0.0.1 -o /dev/null -w "%{http_code}\n" -u dustin:daw1234 https://web1.garcia.test/
 ```
 
 | Prueba | ¿En la lista? | ¿Contraseña buena? | Código |
@@ -744,8 +744,6 @@ curl -sSk --resolve web1.garcia.test:443:127.0.0.1 -o /dev/null -w "%{http_code}
 Tu ordenador entra sin contraseña porque está en la lista, y la máquina virtual entra porque tiene la contraseña. Con `any` basta con pasar uno de los dos controles. Cuando no pasas ninguno, Nginx responde `401` y no `403`: todavía puedes entrar si te identificas.
 
 Es lo que se usa, por ejemplo, para que la gente de la oficina (una IP conocida) entre directamente y quien trabaja desde casa entre con contraseña.
-
-<!-- VALIDAR VM: tabla de satisfy any (200 / 401 / 200). Comprobada con nginx en local (contenedor): lista sin usuario 200, fuera sin usuario 401, fuera con la buena 200, fuera con la mala 401. En la prueba de Dustin del 01/12 salió 401 / 403 / 403, que es lo de all: no había recargado. -->
 
 #### Dejar web1 como estaba
 
