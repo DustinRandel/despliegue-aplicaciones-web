@@ -1,5 +1,5 @@
 /* Apellido (y usuario) del alumno en los comandos.
-   En los ejemplos aparece «garcia» (o «tuapellido») como apellido y, en las prácticas que lo usan, «ana» como usuario
+   En los ejemplos aparece «garcia» (o «tuapellido») como apellido y, en las prácticas que lo usan, «alumno» como usuario
    de Debian. Si el alumno escribe los suyos en las cajas de arriba de la página, se cambian en todo el código de la
    web, así que el botón de copiar ya copia el comando personalizado. Se guardan en el navegador (localStorage) y valen
    para todas las páginas. Cada caja solo sale en las páginas cuyo código lleva su palabra de ejemplo. Solo afecta a
@@ -11,13 +11,15 @@
   var CAMPOS = [
     {
       id: "fp-usuario",
+      // «alumno» sale en muchas prácticas con otro sentido (C:\Users\alumno, ls -l...): el usuario solo se personaliza aquí
+      paginas: /T2-practica-(proxy|balanceo)/,
       clave: "daw-usuario",
       clase: "fp-usuario",
-      ejemplo: /(?<![\p{L}\p{N}_])(ana)(?![\p{L}\p{N}_])/gu,
-      soloMarcador: /^\s*ana\s*$/,
+      ejemplo: /(?<![\p{L}\p{N}_])(alumno)(?![\p{L}\p{N}_])/gu,
+      soloMarcador: /^\s*alumno\s*$/,
       etiqueta: "Tu usuario",
       autocompletar: "username",
-      placeholder: "ana",
+      placeholder: "alumno",
       ayuda: "tu usuario de Debian",
       // Como un usuario de Linux: minúsculas, cifras, guion y guion bajo
       permitidos: /[^a-z0-9_-]/g
@@ -137,7 +139,10 @@
   function iniciar() {
     var raiz = document.querySelector(".md-content__inner");
     if (!raiz || raiz.querySelector(".fp-caja-apellido")) return;
-    var usados = CAMPOS.filter(function (campo) { return preparar(raiz, campo) > 0; });
+    var usados = CAMPOS.filter(function (campo) {
+      if (campo.paginas && !campo.paginas.test(location.pathname)) return false;
+      return preparar(raiz, campo) > 0;
+    });
     if (!usados.length) return;  // página sin comandos personalizables: no se pone la caja
     var h1 = raiz.querySelector("h1");
     var div = caja(raiz, usados);

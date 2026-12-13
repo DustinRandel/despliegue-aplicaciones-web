@@ -43,7 +43,7 @@ Cambios:
     petición tras activar app.garcia.test devolvió la página de bienvenida de Nginx (el recuadro ya lo avisaba).
 
 REVISADA el 13/12/2026 con la prueba del profesor como alumno (correcciones/daw-p2.4-proxy/mejoras-practica.md):
-etiqueta de máquina en cada bloque, ejemplos con ana y garcia, esquemas del apartado 1, recuadros de por qué otra
+etiqueta de máquina en cada bloque, ejemplos con alumno y garcia, esquemas del apartado 1, recuadros de por qué otra
 máquina y por qué clonar, pantalla azul de dpkg-reconfigure, apartado 5 agrupado por máquina (una recarga en cada
 una), prueba de la IP falsa, apartado 7 en tres pasos y apartado 8 con los pasos de VirtualBox.
 Capturas recortadas (sin perfil ni marcadores de Chrome; ruta C:\Users tapada en el diálogo de clonado).
@@ -51,7 +51,7 @@ Capturas recortadas (sin perfil ni marcadores de Chrome; ruta C:\Users tapada en
 SEGUNDA REVISIÓN el 13/12/2026, tras verla publicada (mejoras 35 a 39): esquemas en SVG (docs/img/T2-proxy-*.svg,
 generados con trabajo/daw/p24/svg/diagramas.py del perfil profe), etiqueta de color propia para cada equipo
 ({ .pc }, { .principal }, { .back1 } y { .clon } en extra.css), caja «Tu usuario» junto a «Tu apellido» (apellido.js),
-cada ln -s, nginx -t, reload, curl y lectura de registro como bloque propio, y nano paso a paso con chuleta en el 2.2.
+cada ln -s, nginx -t, reload, curl y lectura de registro como bloque propio, y nano paso a paso en el 2.2.
 -->
 
 <!-- VALIDAR VM: en un clon de base-limpia, comprobar si la pantalla azul de dpkg-reconfigure (sshd_config modificado) sale antes o después de "Creating SSH2 RSA key" y si /etc/network/interfaces trae además la línea "iface enp0s3 inet6 auto". -->
@@ -77,7 +77,7 @@ cada ln -s, nginx -t, reload, curl y lectura de registro como bloque propio, y n
     - Tienes la instantánea `base-limpia` de la práctica 1.1: de ella saldrá la máquina nueva.
     - En tu ordenador caben tres máquinas encendidas a la vez: la nueva solo necesita 512 MB de memoria.
 
-    En los ejemplos el usuario de Debian es `ana` y el apellido `garcia`. **Escribe los tuyos en las cajas «Tu usuario» y «Tu apellido» de arriba**: todos los comandos, *prompts* y ficheros de la página se cambian solos, y el botón de copiar ya copia el comando con tus datos. Si no ves las cajas (por ejemplo, en el PDF), cámbialos tú a mano.
+    En los ejemplos el usuario de Debian es `alumno` y el apellido `garcia`. **Escribe los tuyos en las cajas «Tu usuario» y «Tu apellido» de arriba**: todos los comandos, *prompts* y ficheros de la página se cambian solos, y el botón de copiar ya copia el comando con tus datos. Si no ves las cajas (por ejemplo, en el PDF), cámbialos tú a mano.
 
 !!! info "Dónde se escribe cada comando"
     En esta práctica trabajas con tres equipos. Cada bloque de comandos lleva encima, en su color, el equipo donde se escribe:
@@ -85,8 +85,8 @@ cada ln -s, nginx -t, reload, curl y lectura de registro como bloque propio, y n
     | Etiqueta del bloque | Equipo | IP | *Prompt* que tienes que ver |
     |---|---|---|---|
     | <span class="fp-equipo fp-equipo--pc">Tu ordenador</span> | Tu Windows (o Linux, o macOS) | `192.168.56.1` | `PS C:\Users\...>` en PowerShell |
-    | <span class="fp-equipo fp-equipo--principal">La principal (.10), por SSH</span> | `debian-garcia` | `192.168.56.10` | `ana@debian-garcia:~$` |
-    | <span class="fp-equipo fp-equipo--back1">back1 (.11), por SSH</span> | `debian-garcia-back1` | `192.168.56.11` | `ana@debian-garcia-back1:~$` |
+    | <span class="fp-equipo fp-equipo--principal">La principal (.10), por SSH</span> | `debian-garcia` | `192.168.56.10` | `alumno@debian-garcia:~$` |
+    | <span class="fp-equipo fp-equipo--back1">back1 (.11), por SSH</span> | `debian-garcia-back1` | `192.168.56.11` | `alumno@debian-garcia-back1:~$` |
 
     Tendrás **tres pestañas** abiertas en Terminal de Windows (o en PowerShell): una que se queda en tu ordenador y una con SSH a cada máquina virtual. Una pestaña nueva se abre con **Ctrl+Mayús+T** o con el **+** de arriba, y se cambia de una a otra con **Ctrl+Tab** o haciendo clic en ella. Antes de pulsar Enter, mira que el *prompt* de la pestaña coincide con la etiqueta del bloque: si te equivocas de máquina, lo normal es que el comando funcione igual y no te des cuenta hasta mucho después.
 
@@ -186,10 +186,10 @@ Según la versión de VirtualBox, y según si lo tienes en modo básico o expert
 1. Abre una pestaña de PowerShell y conéctate a la principal, si no lo estás ya.
 
     ```powershell { .pc }
-    ssh ana@192.168.56.10
+    ssh alumno@192.168.56.10
     ```
 
-    El *prompt* tiene que ser `ana@debian-garcia:~$`.
+    El *prompt* tiene que ser `alumno@debian-garcia:~$`.
 
 2. **Apaga la principal.** El clon arrancará con la misma IP, `192.168.56.10`, y no pueden estar las dos encendidas a la vez hasta que se la cambies.
 
@@ -219,13 +219,13 @@ Según la versión de VirtualBox, y según si lo tienes en modo básico o expert
 3. De momento el clon tiene la IP de la principal, así que te conectas igual que siempre. En la pestaña de tu ordenador:
 
     ```powershell { .pc }
-    ssh ana@192.168.56.10
+    ssh alumno@192.168.56.10
     ```
 
     No te pedirá `yes`: el clon tiene las mismas claves que la principal y tu ordenador ya las conoce. El *prompt* sale con el nombre de la principal, porque es una copia exacta:
 
     ```
-    ana@debian-garcia:~$
+    alumno@debian-garcia:~$
     ```
 
     Si se queda esperando y acaba en `Connection timed out`, es que el clon aún no ha terminado de arrancar o que la principal sigue encendida. Compruébalo en VirtualBox, espera un poco y vuelve a lanzar el mismo `ssh`.
@@ -240,7 +240,7 @@ Ahora le cambias tres cosas: el nombre, la IP y las claves SSH. **Todo lo de est
     sudo hostnamectl set-hostname debian-garcia-back1
     ```
 
-    Te pedirá la contraseña de `ana`. Al escribirla no se ve nada en pantalla; es normal.
+    Te pedirá la contraseña de `alumno`. Al escribirla no se ve nada en pantalla; es normal.
 
     ```sh { .clon }
     sudo sed -i 's/^127\.0\.1\.1.*/127.0.1.1\tdebian-garcia-back1/' /etc/hosts
@@ -274,21 +274,7 @@ Ahora le cambias tres cosas: el nombre, la IP y las claves SSH. **Todo lo de est
 
 #### La IP
 
-Es la primera vez en esta práctica que editas un fichero con **nano**. Ten a mano estas teclas; en cada edición tendrás los pasos, pero aquí están todas juntas:
-
-!!! tip "Chuleta de nano"
-    | Para… | Pulsa |
-    |---|---|
-    | Moverte | Las flechas. **Ctrl+A** va al principio de la línea y **Ctrl+E** al final |
-    | Buscar un texto | **Ctrl+W**, escribes el texto y **Enter**. Para la siguiente aparición, **Alt+W** |
-    | Pegar lo que has copiado de la web | **Clic derecho** en la ventana de PowerShell o de Terminal de Windows. En Linux, **Ctrl+Mayús+V**; en macOS, **Cmd+V**. En nano no hay que activar nada antes |
-    | Borrar la línea donde está el cursor | **Ctrl+K** |
-    | Vaciar el fichero entero | **Alt+T** (o **Ctrl+K** muchas veces, hasta que no quede nada) |
-    | Deshacer el último cambio | **Alt+U** |
-    | Guardar | **Ctrl+O** y **Enter** para confirmar el nombre del fichero |
-    | Salir | **Ctrl+X**. Si sales sin guardar, sale `Save modified buffer?`: pulsa **Y** y **Enter** para guardar, o **N** para salir sin guardar |
-
-    Abajo del todo, nano recuerda las teclas: `^` es **Ctrl** y `M-` es **Alt**. Si nano dice `[ Read-only ]` o al guardar sale `Permission denied`, es que lo abriste sin `sudo`: sal con **Ctrl+X** y vuelve a abrirlo con `sudo nano`.
+Es la primera vez que editas un fichero con **nano**. En cada edición tienes las teclas paso a paso. Abajo del todo, nano las recuerda: `^` es **Ctrl** y `M-` es **Alt**. Si nano dice `[ Read-only ]` o al guardar sale `Permission denied`, lo abriste sin `sudo`: sal con **Ctrl+X** y vuelve a abrirlo con `sudo nano`.
 
 1. Abre el fichero de red:
 
@@ -382,15 +368,15 @@ La sesión SSH se corta, porque al volver la máquina ya tendrá la `.11`. Esa p
 2. **Primera pestaña**, la principal. En tu ordenador:
 
     ```powershell { .pc }
-    ssh ana@192.168.56.10
+    ssh alumno@192.168.56.10
     ```
 
-    El *prompt* tiene que ser `ana@debian-garcia:~$`. Esta pestaña se queda para la principal.
+    El *prompt* tiene que ser `alumno@debian-garcia:~$`. Esta pestaña se queda para la principal.
 
 3. Abre una **segunda pestaña** con **Ctrl+Mayús+T** (o el **+** de arriba). Es tu ordenador otra vez. Conéctate a `back1`:
 
     ```powershell { .pc }
-    ssh ana@192.168.56.11
+    ssh alumno@192.168.56.11
     ```
 
     Es la primera vez que entras en la `.11`, así que SSH te enseña su huella y te pregunta:
@@ -405,7 +391,7 @@ La sesión SSH se corta, porque al volver la máquina ya tendrá la `.11`. Esa p
 4. Compárala con la que apuntaste al regenerar las claves. Si es la misma, escribe `yes` y pulsa **Enter**. Es la misma comprobación que hiciste en la práctica 1.1, y por eso has regenerado las claves: ahora cada máquina tiene su propia huella. El *prompt* ya sale con el nombre nuevo:
 
     ```
-    ana@debian-garcia-back1:~$
+    alumno@debian-garcia-back1:~$
     ```
 
     Si sale `Connection timed out`, `back1` no tiene la `.11`: entra por la ventana de VirtualBox y revisa `/etc/network/interfaces` como en el apartado 2.2.
@@ -414,7 +400,7 @@ La sesión SSH se corta, porque al volver la máquina ya tendrá la `.11`. Esa p
 
 ## 3. Configurar el servidor de detrás
 
-Este apartado va entero en `back1`. Ve a su pestaña y comprueba que el *prompt* es `ana@debian-garcia-back1:~$`.
+Este apartado va entero en `back1`. Ve a su pestaña y comprueba que el *prompt* es `alumno@debian-garcia-back1:~$`.
 
 1. Actualiza la lista de paquetes:
 
@@ -485,7 +471,7 @@ Pásate a la pestaña de **tu ordenador** y compruébalo:
 
 ## 4. Configurar el proxy inverso
 
-Pasas a la **principal**: ve a su pestaña y comprueba que el *prompt* es `ana@debian-garcia:~$`.
+Pasas a la **principal**: ve a su pestaña y comprueba que el *prompt* es `alumno@debian-garcia:~$`.
 
 ### 4.1 Crear el sitio
 
@@ -552,7 +538,7 @@ Las cuatro líneas `proxy_set_header` añaden cabeceras a la petición que la `.
 
 ### 4.3 Activarlo
 
-Sigues en la principal (`ana@debian-garcia:~$`).
+Sigues en la principal (`alumno@debian-garcia:~$`).
 
 1. Activa el sitio con un enlace en `sites-enabled`:
 
@@ -680,7 +666,7 @@ Este apartado tiene tres partes. Primero miras qué apunta cada máquina en su r
 
     No sale nada: `-s` calla el progreso y `-o` tira la página. Solo quieres que quede apuntada en los registros.
 
-2. Pásate a la pestaña de la **principal** (`ana@debian-garcia:~$`) y mira la última línea de su registro:
+2. Pásate a la pestaña de la **principal** (`alumno@debian-garcia:~$`) y mira la última línea de su registro:
 
     ```sh { .principal }
     sudo tail -n 1 /var/log/nginx/app.access.log
@@ -690,7 +676,7 @@ Este apartado tiene tres partes. Primero miras qué apunta cada máquina en su r
     192.168.56.1 - - [15/Nov/2026:19:39:51 +0100] "GET / HTTP/1.1" 200 268 "-" "curl/8.12.1"
     ```
 
-3. Pásate a la pestaña de **back1** (`ana@debian-garcia-back1:~$`) y mira la última línea del suyo. Si es el primer `sudo` de la sesión, te pedirá la contraseña:
+3. Pásate a la pestaña de **back1** (`alumno@debian-garcia-back1:~$`) y mira la última línea del suyo. Si es el primer `sudo` de la sesión, te pedirá la contraseña:
 
     ```sh { .back1 }
     sudo tail -n 1 /var/log/nginx/access.log
@@ -734,7 +720,7 @@ En `back1` vas a añadir tres líneas al sitio por defecto:
 - `set_real_ip_from 192.168.56.10;`: «pero créetela solo si la petición viene de la `.10`». Es imprescindible: si `back1` creyera la cabecera venga de quien venga, cualquiera podría mandar `X-Real-IP: 1.2.3.4` y hacerse pasar por otra IP. Lo probarás en el apartado 5.5.
 - `add_header X-Servidor $hostname;`: añade a cada respuesta una cabecera con el nombre de la máquina (`$hostname`), como una firma.
 
-Ve a la pestaña de **back1** (`ana@debian-garcia-back1:~$`).
+Ve a la pestaña de **back1** (`alumno@debian-garcia-back1:~$`).
 
 1. Abre el sitio por defecto:
 
@@ -800,7 +786,7 @@ Ve a la pestaña de **back1** (`ana@debian-garcia-back1:~$`).
 
 ### 5.4 El cambio en la principal
 
-La principal también firmará sus respuestas, con su propio nombre. Ve a la pestaña de la **principal** (`ana@debian-garcia:~$`).
+La principal también firmará sus respuestas, con su propio nombre. Ve a la pestaña de la **principal** (`alumno@debian-garcia:~$`).
 
 1. Abre el sitio:
 
@@ -866,7 +852,7 @@ La principal también firmará sus respuestas, con su propio nombre. Ve a la pes
         curl -s -o /dev/null http://app.garcia.test
         ```
 
-2. Pásate a la pestaña de **back1** (`ana@debian-garcia-back1:~$`) y mira la última línea del registro:
+2. Pásate a la pestaña de **back1** (`alumno@debian-garcia-back1:~$`) y mira la última línea del registro:
 
     ```sh { .back1 }
     sudo tail -n 1 /var/log/nginx/access.log
@@ -905,7 +891,7 @@ Ahora haz de tramposo: pide la página **directamente a `back1`**, saltándote e
         curl -s -o /dev/null -H "X-Real-IP: 1.2.3.4" http://192.168.56.11
         ```
 
-2. En la pestaña de **back1** (`ana@debian-garcia-back1:~$`):
+2. En la pestaña de **back1** (`alumno@debian-garcia-back1:~$`):
 
     ```sh { .back1 }
     sudo tail -n 1 /var/log/nginx/access.log
@@ -953,7 +939,7 @@ La respuesta lleva las dos firmas: `X-Servidor` dice que ha salido de `back1` y 
 
 ![El 502 Bad Gateway: la principal recibe la petición, intenta conectar con back1, que tiene Nginx parado, y devuelve el error](img/T2-proxy-esquema-502.svg){ .diagrama }
 
-1. En la pestaña de **back1** (`ana@debian-garcia-back1:~$`), para Nginx:
+1. En la pestaña de **back1** (`alumno@debian-garcia-back1:~$`), para Nginx:
 
     ```sh { .back1 }
     sudo systemctl stop nginx
@@ -975,7 +961,7 @@ La respuesta lleva las dos firmas: `X-Servidor` dice que ha salido de `back1` y 
 
     Esa página de error la genera el proxy, no `back1`, que está parado. El proxy funciona, pero no consigue respuesta del servidor de detrás. El motivo queda en el registro de errores del proxy.
 
-4. En la pestaña de la **principal** (`ana@debian-garcia:~$`):
+4. En la pestaña de la **principal** (`alumno@debian-garcia:~$`):
 
     ```sh { .principal }
     sudo tail -n 1 /var/log/nginx/app.error.log
@@ -1052,7 +1038,7 @@ Lo primero que se te ocurrirá es lo de la práctica 2.3: `allow 192.168.56.10;`
 
 La regla es: si quien se conecta (`$realip_remote_addr`) no es la `.10`, responde `403`.
 
-Ve a la pestaña de **back1** (`ana@debian-garcia-back1:~$`).
+Ve a la pestaña de **back1** (`alumno@debian-garcia-back1:~$`).
 
 1. Abre el sitio por defecto:
 
@@ -1175,7 +1161,7 @@ Ve a la pestaña de **back1** (`ana@debian-garcia-back1:~$`).
 
 Apaga las dos máquinas: primero `back1` y después la principal.
 
-1. En la pestaña de **back1** (`ana@debian-garcia-back1:~$`):
+1. En la pestaña de **back1** (`alumno@debian-garcia-back1:~$`):
 
     ```sh { .back1 }
     sudo poweroff
@@ -1183,7 +1169,7 @@ Apaga las dos máquinas: primero `back1` y después la principal.
 
     La sesión se corta y la pestaña vuelve a tu ordenador.
 
-2. En la pestaña de la **principal** (`ana@debian-garcia:~$`):
+2. En la pestaña de la **principal** (`alumno@debian-garcia:~$`):
 
     ```sh { .principal }
     sudo poweroff
