@@ -50,3 +50,10 @@ pre:has(> code.vm){border-left-color:#14213D}pre:has(> code.pc){border-left-colo
 pre:has(> code:is(.vm,.pc))::before{display:block;margin:0 -4mm 2mm;padding:1mm 4mm;border-bottom:1px solid #E3E5E8;font-family:Carlito,Calibri,sans-serif;font-size:7.5pt;font-weight:700;letter-spacing:.06em;text-transform:uppercase;white-space:normal}
 pre:has(> code.vm)::before{content:"Máquina virtual (por SSH)";color:#14213D}
 pre:has(> code.pc)::before{content:"Tu ordenador";color:#3F6A5A}
+/* Con dos máquinas virtuales (```sh { .principal } y ```sh { .back1 }) */
+pre:has(> code:is(.principal,.back1,.clon)){border-left:3px solid;padding-top:0}
+pre:has(> code.principal){border-left-color:#4A5A8C}pre:has(> code:is(.back1,.clon)){border-left-color:#B07A2A}
+pre:has(> code:is(.principal,.back1,.clon))::before{display:block;margin:0 -4mm 2mm;padding:1mm 4mm;border-bottom:1px solid #E3E5E8;font-family:Carlito,Calibri,sans-serif;font-size:7.5pt;font-weight:700;letter-spacing:.06em;text-transform:uppercase;white-space:normal}
+pre:has(> code.principal)::before{content:"La principal (.10), por SSH";color:#3A4874}
+pre:has(> code.back1)::before{content:"back1 (.11), por SSH";color:#8A5D18}
+pre:has(> code.clon)::before{content:"El clon, back1 (todavía con la .10), por SSH";color:#8A5D18}

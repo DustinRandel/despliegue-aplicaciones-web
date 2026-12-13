@@ -123,9 +123,9 @@
 
 /* Dónde se escribe cada comando. En el .md: ```sh { .vm } (máquina virtual, por SSH) o ```powershell { .pc } (tu
    ordenador). Cabecera con texto, no solo color, para que se distinga también en blanco y negro. */
-.md-typeset .highlight:is(.vm,.pc) { margin: 1em 0; border-left: 4px solid; border-radius: 0 .1rem .1rem 0; }
-.md-typeset .highlight:is(.vm,.pc) > pre { margin: 0; }
-.md-typeset .highlight:is(.vm,.pc)::before {
+.md-typeset .highlight:is(.vm,.pc,.principal,.back1,.clon) { margin: 1em 0; border-left: 4px solid; border-radius: 0 .1rem .1rem 0; }
+.md-typeset .highlight:is(.vm,.pc,.principal,.back1,.clon) > pre { margin: 0; }
+.md-typeset .highlight:is(.vm,.pc,.principal,.back1,.clon)::before {
   display: block; padding: .3em 1.2em; background: var(--md-code-bg-color); border-bottom: 1px solid var(--fp-linea);
   font-size: .62rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
 }
@@ -138,3 +138,33 @@
 [data-md-color-scheme="slate"] .md-typeset .highlight.vm::before { color: #B8C4D6; }
 [data-md-color-scheme="slate"] .md-typeset .highlight.pc { border-color: #8FB5A6; }
 [data-md-color-scheme="slate"] .md-typeset .highlight.pc::before { color: #8FB5A6; }
+
+/* Prácticas con dos máquinas virtuales (proxy y balanceo): ```sh { .principal } para la principal (.10) y
+   ```sh { .back1 } para el servidor de detrás (.11). Mismos colores que en los diagramas de esas prácticas. */
+.md-typeset .highlight.principal { border-color: var(--fp-azul); }
+.md-typeset .highlight.principal::before { content: "La principal (.10), por SSH"; color: #3A4874; }
+.md-typeset .highlight.back1 { border-color: var(--fp-naranja); }
+.md-typeset .highlight.back1::before { content: "back1 (.11), por SSH"; color: #8A5D18; }
+/* back1 recién clonada, cuando todavía tiene la IP de la principal (solo en el apartado 2.2 del proxy) */
+.md-typeset .highlight.clon { border-color: var(--fp-naranja); border-left-style: dashed; }
+.md-typeset .highlight.clon::before { content: "El clon, back1 (todavía con la .10), por SSH"; color: #8A5D18; }
+[data-md-color-scheme="slate"] .md-typeset .highlight:is(.principal,.back1,.clon)::before { border-color: #2E3A4D; }
+[data-md-color-scheme="slate"] .md-typeset .highlight.principal { border-color: #A9B6E0; }
+[data-md-color-scheme="slate"] .md-typeset .highlight.principal::before { color: #A9B6E0; }
+[data-md-color-scheme="slate"] .md-typeset .highlight.back1 { border-color: #D9B27A; }
+[data-md-color-scheme="slate"] .md-typeset .highlight.back1::before { color: #D9B27A; }
+[data-md-color-scheme="slate"] .md-typeset .highlight.clon { border-color: #D9B27A; }
+[data-md-color-scheme="slate"] .md-typeset .highlight.clon::before { color: #D9B27A; }
+
+/* Nombre del equipo en la tabla «Dónde se escribe cada comando», con el color de su etiqueta */
+.md-typeset .fp-equipo { font-weight: 700; padding-left: .5em; border-left: 4px solid; }
+.md-typeset .fp-equipo--pc { border-color: var(--fp-verde); color: #3F6A5A; }
+.md-typeset .fp-equipo--principal { border-color: var(--fp-azul); color: #3A4874; }
+.md-typeset .fp-equipo--back1 { border-color: var(--fp-naranja); color: #8A5D18; }
+[data-md-color-scheme="slate"] .md-typeset .fp-equipo--pc { border-color: #8FB5A6; color: #8FB5A6; }
+[data-md-color-scheme="slate"] .md-typeset .fp-equipo--principal { border-color: #A9B6E0; color: #A9B6E0; }
+[data-md-color-scheme="slate"] .md-typeset .fp-equipo--back1 { border-color: #D9B27A; color: #D9B27A; }
+
+/* Diagramas en SVG: ocupan el ancho del texto y llevan su propio fondo, así que valen en modo claro y oscuro */
+.md-typeset img.diagrama { max-width: 100%; max-height: none; width: 100%; margin: 1.4em auto; }
+[data-md-color-scheme="slate"] .md-typeset img.diagrama { filter: brightness(.93); }
