@@ -57,3 +57,11 @@ pre:has(> code:is(.principal,.back1,.clon))::before{display:block;margin:0 -4mm 
 pre:has(> code.principal)::before{content:"La principal (.10), por SSH";color:#3A4874}
 pre:has(> code.back1)::before{content:"back1 (.11), por SSH";color:#8A5D18}
 pre:has(> code.clon)::before{content:"El clon, back1 (todavía con la .10), por SSH";color:#8A5D18}
+/* Práctica de balanceo: ```sh { .back2 } y ```sh { .clon-back2 } (back2 recién clonada, todavía con la .11) */
+pre:has(> code:is(.back2,.clon-back2)){border-left:3px solid #8E4E5C;padding-top:0}
+pre:has(> code.clon-back2){border-left-style:dashed}
+pre:has(> code:is(.back2,.clon-back2))::before{display:block;margin:0 -4mm 2mm;padding:1mm 4mm;border-bottom:1px solid #E3E5E8;font-family:Carlito,Calibri,sans-serif;font-size:7.5pt;font-weight:700;letter-spacing:.06em;text-transform:uppercase;white-space:normal;color:#7A3F4C}
+pre:has(> code.back2)::before{content:"back2 (.12), por SSH"}
+pre:has(> code.clon-back2)::before{content:"El clon, back2 (todavía con la .11), por SSH"}
+/* Los GIF animados solo se ven en la web: en el PDF quedaría un fotograma suelto */
+img.solo-web{display:none}

@@ -11,6 +11,7 @@
   --fp-verde: #4F7A6A;    /* #1F8A70 desaturado */
   --fp-naranja: #B07A2A;  /* #E8962E desaturado */
   --fp-azul: #4A5A8C;
+  --fp-granate: #8E4E5C;  /* back2 en la práctica de balanceo */
   --fp-amarillo: #FFF6DA;
 
   --md-primary-fg-color: var(--fp-marino);
@@ -123,9 +124,9 @@
 
 /* Dónde se escribe cada comando. En el .md: ```sh { .vm } (máquina virtual, por SSH) o ```powershell { .pc } (tu
    ordenador). Cabecera con texto, no solo color, para que se distinga también en blanco y negro. */
-.md-typeset .highlight:is(.vm,.pc,.principal,.back1,.clon) { margin: 1em 0; border-left: 4px solid; border-radius: 0 .1rem .1rem 0; }
-.md-typeset .highlight:is(.vm,.pc,.principal,.back1,.clon) > pre { margin: 0; }
-.md-typeset .highlight:is(.vm,.pc,.principal,.back1,.clon)::before {
+.md-typeset .highlight:is(.vm,.pc,.principal,.back1,.back2,.clon,.clon-back2) { margin: 1em 0; border-left: 4px solid; border-radius: 0 .1rem .1rem 0; }
+.md-typeset .highlight:is(.vm,.pc,.principal,.back1,.back2,.clon,.clon-back2) > pre { margin: 0; }
+.md-typeset .highlight:is(.vm,.pc,.principal,.back1,.back2,.clon,.clon-back2)::before {
   display: block; padding: .3em 1.2em; background: var(--md-code-bg-color); border-bottom: 1px solid var(--fp-linea);
   font-size: .62rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
 }
@@ -155,16 +156,30 @@
 [data-md-color-scheme="slate"] .md-typeset .highlight.back1::before { color: #D9B27A; }
 [data-md-color-scheme="slate"] .md-typeset .highlight.clon { border-color: #D9B27A; }
 [data-md-color-scheme="slate"] .md-typeset .highlight.clon::before { color: #D9B27A; }
+/* Práctica de balanceo: ```sh { .back2 } para el segundo servidor (.12) y ```sh { .clon-back2 } para back2 recién
+   clonada, cuando todavía tiene la IP y el nombre de back1 (apartado 2.2) */
+.md-typeset .highlight.back2 { border-color: var(--fp-granate); }
+.md-typeset .highlight.back2::before { content: "back2 (.12), por SSH"; color: #7A3F4C; }
+.md-typeset .highlight.clon-back2 { border-color: var(--fp-granate); border-left-style: dashed; }
+.md-typeset .highlight.clon-back2::before { content: "El clon, back2 (todavía con la .11), por SSH"; color: #7A3F4C; }
+[data-md-color-scheme="slate"] .md-typeset .highlight:is(.back2,.clon-back2)::before { border-color: #2E3A4D; }
+[data-md-color-scheme="slate"] .md-typeset .highlight:is(.back2,.clon-back2) { border-color: #D99AA8; }
+[data-md-color-scheme="slate"] .md-typeset .highlight:is(.back2,.clon-back2)::before { color: #D99AA8; }
 
 /* Nombre del equipo en la tabla «Dónde se escribe cada comando», con el color de su etiqueta */
 .md-typeset .fp-equipo { font-weight: 700; padding-left: .5em; border-left: 4px solid; }
 .md-typeset .fp-equipo--pc { border-color: var(--fp-verde); color: #3F6A5A; }
 .md-typeset .fp-equipo--principal { border-color: var(--fp-azul); color: #3A4874; }
 .md-typeset .fp-equipo--back1 { border-color: var(--fp-naranja); color: #8A5D18; }
+.md-typeset .fp-equipo--back2 { border-color: var(--fp-granate); color: #7A3F4C; }
 [data-md-color-scheme="slate"] .md-typeset .fp-equipo--pc { border-color: #8FB5A6; color: #8FB5A6; }
 [data-md-color-scheme="slate"] .md-typeset .fp-equipo--principal { border-color: #A9B6E0; color: #A9B6E0; }
 [data-md-color-scheme="slate"] .md-typeset .fp-equipo--back1 { border-color: #D9B27A; color: #D9B27A; }
+[data-md-color-scheme="slate"] .md-typeset .fp-equipo--back2 { border-color: #D99AA8; color: #D99AA8; }
 
 /* Diagramas en SVG: ocupan el ancho del texto y llevan su propio fondo, así que valen en modo claro y oscuro */
 .md-typeset img.diagrama { max-width: 100%; max-height: none; width: 100%; margin: 1.4em auto; }
 [data-md-color-scheme="slate"] .md-typeset img.diagrama { filter: brightness(.93); }
+
+/* Imágenes que solo tienen sentido en la web (GIF animados): ![...](img/x.gif){ .solo-web } */
+@media print { .md-typeset img.solo-web { display: none; } }
