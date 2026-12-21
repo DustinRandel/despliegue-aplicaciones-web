@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 960 420" width="960" height="420" role="img" aria-labelledby="titulo descripcion">
+<title id="titulo">Balanceo de carga con Nginx</title><desc id="descripcion">El ordenador envía cuatro peticiones a la principal. Nginx reenvía la primera y la tercera a back1, y la segunda y la cuarta a back2.</desc>
+<defs><g id="rack" fill="white" stroke-width="2.6"><rect width="50" height="16" rx="4"/><rect y="21" width="50" height="16" rx="4"/><path d="M8 8h13M8 29h13M38 8h4M38 29h4" stroke-linecap="round"/></g></defs>
+<rect x="1" y="1" width="958" height="418" rx="18" fill="#f7f8fa" stroke="#d7dce2" stroke-width="2"/>
+<g font-family="Carlito, Calibri, Arial, sans-serif" fill="#14213d" font-size="21" text-anchor="middle">
+<text x="30" y="42" text-anchor="start" font-weight="bold" font-size="27">Cómo reparte Nginx cuatro peticiones</text>
+<path d="M222 221H350" stroke="#4a5a8c" stroke-width="3"/><path d="M347 214l14 7-14 7Z" fill="#4a5a8c"/>
+<path d="M565 201H602Q616 201 616 187V150Q616 136 630 136H727" fill="none" stroke="#39765e" stroke-width="3"/><path d="M724 129l14 7-14 7Z" fill="#39765e"/>
+<path d="M565 241H602Q616 241 616 255V292Q616 306 630 306H727" fill="none" stroke="#aa601e" stroke-width="3"/><path d="M724 299l14 7-14 7Z" fill="#aa601e"/>
+<rect x="28" y="135" width="194" height="172" rx="14" fill="#eaf0f5" stroke="#617589" stroke-width="2"/>
+<g stroke="#526980" stroke-width="3" fill="white"><rect x="98" y="157" width="54" height="35" rx="4"/><path d="M125 193v9m-15 0h30"/></g>
+<text x="125" y="240" font-size="24" font-weight="bold">Tu ordenador</text><text x="125" y="274" font-family="monospace" font-size="19">192.168.56.1</text>
+<text x="291" y="202" fill="#394b7e" font-weight="bold">HTTPS</text>
+<rect x="362" y="124" width="204" height="194" rx="14" fill="#e8ecf7" stroke="#4a5a8c" stroke-width="2.5"/>
+<use xlink:href="#rack" x="439" y="146" stroke="#4a5a8c"/>
+<text x="464" y="220" font-weight="bold" font-size="25">Balanceador</text><text x="464" y="248" fill="#394b7e">Nginx en la principal</text><text x="464" y="288" font-family="monospace" font-size="19">192.168.56.10</text>
+<g font-weight="bold"><text x="674" y="119" fill="#286349">1.ª y 3.ª</text><text x="674" y="289" fill="#924b10">2.ª y 4.ª</text></g>
+<g font-size="18" fill="#526074"><text x="674" y="162">HTTP</text><text x="674" y="332">HTTP</text></g>
+<rect x="739" y="66" width="193" height="140" rx="14" fill="#e3f2ea" stroke="#39765e" stroke-width="2"/><use xlink:href="#rack" x="811" y="83" stroke="#39765e"/><text x="836" y="153" font-size="25" font-weight="bold">back1</text><text x="836" y="183" font-size="19" font-family="monospace">192.168.56.11</text>
+<rect x="739" y="236" width="193" height="140" rx="14" fill="#fcebd2" stroke="#aa601e" stroke-width="2"/><use xlink:href="#rack" x="811" y="253" stroke="#aa601e"/><text x="836" y="323" font-size="25" font-weight="bold">back2</text><text x="836" y="353" font-size="19" font-family="monospace">192.168.56.12</text>
+<text x="30" y="388" text-anchor="start" font-size="21">En la 2.4, todas iban a back1. Ahora, los dos servidores se turnan.</text></g></svg>

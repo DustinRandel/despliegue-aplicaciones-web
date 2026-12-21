@@ -1,0 +1,4458 @@
+
+<!doctype html>
+<html lang="es" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Apuntes y prácticas del módulo 0614 - 2º DAW">
+      
+      
+        <meta name="author" content="Dustin Randel de Lara García">
+      
+      
+        <link rel="canonical" href="https://dustinrandel.github.io/despliegue-aplicaciones-web/T2-practica-balanceo/">
+      
+      
+        <link rel="prev" href="../T2-practica-proxy/">
+      
+      
+        <link rel="next" href="../T3-servidores-aplicaciones/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
+    
+    
+      
+        <title>Práctica 2.5 - Balanceo de carga - Despliegue de aplicaciones web</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Carlito:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Carlito";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../stylesheets/extra.css">
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  <link rel="icon" type="image/png" sizes="48x48" href="../assets/favicon-48.png">
+  <link rel="icon" sizes="any" href="../assets/favicon.ico">
+  <link rel="apple-touch-icon" href="../assets/logo.png">
+
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#practica-25-balanceo-de-carga-con-nginx" class="md-skip">
+          Saltar a contenido
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Cabecera">
+    <a href=".." title="Despliegue de aplicaciones web" class="md-header__button md-logo" aria-label="Despliegue de aplicaciones web" data-md-component="logo">
+      
+  <img src="../assets/logo.png" alt="logo">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Despliegue de aplicaciones web
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Práctica 2.5 - Balanceo de carga
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Cambiar a modo oscuro"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Cambiar a modo oscuro" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Cambiar a modo claro"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Cambiar a modo claro" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Búsqueda" placeholder="Búsqueda" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Buscar">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Limpiar" aria-label="Limpiar" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Inicializando búsqueda
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/DustinRandel/despliegue-aplicaciones-web" title="Ir al repositorio" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+  </div>
+  <div class="md-source__repository">
+    GitHub
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navegación" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href=".." title="Despliegue de aplicaciones web" class="md-nav__button md-logo" aria-label="Despliegue de aplicaciones web" data-md-component="logo">
+      
+  <img src="../assets/logo.png" alt="logo">
+
+    </a>
+    Despliegue de aplicaciones web
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/DustinRandel/despliegue-aplicaciones-web" title="Ir al repositorio" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+  </div>
+  <div class="md-source__repository">
+    GitHub
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Inicio
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tema 1
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Tema 1
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_1" >
+        
+          
+          <label class="md-nav__link" for="__nav_2_1" id="__nav_2_1_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Teoría
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_1_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_1">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Teoría
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../T1-introduccion/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Introducción
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2_2" id="__nav_2_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Prácticas
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Prácticas
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../T1-practica-maquina-virtual/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Práctica 1.1 - Instalación y configuración de nuestra máquina virtual
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tema 2
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Tema 2
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_1" >
+        
+          
+          <label class="md-nav__link" for="__nav_3_1" id="__nav_3_1_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Teoría
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_1_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_1">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Teoría
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../T2-arquitectura-web/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Arquitectura web
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_2" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_3_2" id="__nav_3_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Prácticas
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_2_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_3_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Prácticas
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../T2-practica-nginx/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Práctica 2.1 - Servidor web Nginx
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../T2-practica-https/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Práctica 2.2 - HTTPS en Nginx
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../T2-practica-autenticacion/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Práctica 2.3 - Autenticación y control de acceso
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../T2-practica-proxy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Práctica 2.4 - Proxy inverso
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Práctica 2.5 - Balanceo de carga
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Práctica 2.5 - Balanceo de carga
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Tabla de contenidos">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Tabla de contenidos
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1-proxy-inverso-y-balanceador" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. Proxy inverso y balanceador
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="1. Proxy inverso y balanceador">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#donde-termina-https" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Dónde termina HTTPS
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-crear-back2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. Crear back2
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="2. Crear back2">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#21-clonar-back1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.1 Clonar back1
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#22-darle-su-propia-identidad" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.2 Darle su propia identidad
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="2.2 Darle su propia identidad">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#el-nombre" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        El nombre
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#la-ip" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        La IP
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#las-claves-de-host-ssh" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Las claves de host SSH
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#la-pagina" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        La página
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#23-reiniciar-y-conectarte-a-back2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.3 Reiniciar y conectarte a back2
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-configurar-el-balanceador" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. Configurar el balanceador
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="3. Configurar el balanceador">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#31-el-certificado" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.1 El certificado
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#32-que-va-a-tener-el-sitio" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.2 Qué va a tener el sitio
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#33-crear-el-sitio" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.3 Crear el sitio
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#34-que-dice-el-sitio" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.4 Qué dice el sitio
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#35-activarlo" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.5 Activarlo
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#36-el-nombre-en-tu-ordenador" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.6 El nombre, en tu ordenador
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#37-probar-la-redireccion" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.7 Probar la redirección
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-ver-el-reparto" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. Ver el reparto
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="4. Ver el reparto">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#41-en-el-navegador" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.1 En el navegador
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#42-con-curl" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.2 Con curl
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#43-repartir-con-pesos" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.3 Repartir con pesos
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-cuando-cae-un-servidor" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. Cuando cae un servidor
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="5. Cuando cae un servidor">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#51-nginx-parado" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.1 Nginx parado
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#52-maquina-apagada" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.2 Máquina apagada
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#53-sin-nadie-detras" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.3 Sin nadie detrás
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6-comprobar-y-hacer-las-instantaneas" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. Comprobar y hacer las instantáneas
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="6. Comprobar y hacer las instantáneas">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#61-nadie-entra-directamente-en-back1-ni-en-back2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6.1 Nadie entra directamente en back1 ni en back2
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#62-las-instantaneas" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6.2 Las instantáneas
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#cuestiones-finales" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Cuestiones finales
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#entrega" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Entrega
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Entrega">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#documento-de-evidencias" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Documento de evidencias
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#criterios-de-evaluacion" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Criterios de evaluación
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#antes-de-entregar-comprueba-que" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Antes de entregar, comprueba que…
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#referencias" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Referencias
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tema 3
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Tema 3
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_1" >
+        
+          
+          <label class="md-nav__link" for="__nav_4_1" id="__nav_4_1_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Teoría
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_1_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_1">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Teoría
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../T3-servidores-aplicaciones/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Servidores de aplicaciones
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_4_2" id="__nav_4_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Prácticas
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Prácticas
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../T3-practica-tomcat/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Práctica 3.1 - Aplicación Java en Tomcat
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../T3-practica-node/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Práctica 3.2 - Aplicación Node.js con Express
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../T3-practica-flask/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Práctica 3.3 - Aplicación Flask con Gunicorn
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tema 4
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Tema 4
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_1" >
+        
+          
+          <label class="md-nav__link" for="__nav_5_1" id="__nav_5_1_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Teoría
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_1_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_1">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Teoría
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../T4-dns/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Servicios de red (DNS)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_5_2" id="__nav_5_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Prácticas
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Prácticas
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../T4-practica-bind/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Práctica 4.1: BIND9 en la máquina virtual
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tema 5
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Tema 5
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6_1" >
+        
+          
+          <label class="md-nav__link" for="__nav_6_1" id="__nav_6_1_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Teoría
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_6_1_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6_1">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Teoría
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../T5-git/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Control de versiones (Git y GitHub)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_6_2" id="__nav_6_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Prácticas
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_6_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Prácticas
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../T5-practica-github/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Práctica 5.1: Git y GitHub
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7" >
+        
+          
+          <label class="md-nav__link" for="__nav_7" id="__nav_7_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tema 6
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Tema 6
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7_1" >
+        
+          
+          <label class="md-nav__link" for="__nav_7_1" id="__nav_7_1_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Teoría
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_7_1_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7_1">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Teoría
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../T6-docker/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Contenedores (Docker)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_7_2" id="__nav_7_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Prácticas
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_7_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Prácticas
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../T6-practica-compose/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Práctica 6.1: Nginx y una app con Compose
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_8" >
+        
+          
+          <label class="md-nav__link" for="__nav_8" id="__nav_8_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tema 7
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_8_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_8">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Tema 7
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_8_1" >
+        
+          
+          <label class="md-nav__link" for="__nav_8_1" id="__nav_8_1_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Teoría
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_8_1_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_8_1">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Teoría
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../T7-cicd/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CI/CD
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_8_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_8_2" id="__nav_8_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Prácticas
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_8_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_8_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Prácticas
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../T7-practica-actions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Práctica 7.1: Actions y GitHub Pages
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../creditos/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Créditos
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Tabla de contenidos">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Tabla de contenidos
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1-proxy-inverso-y-balanceador" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. Proxy inverso y balanceador
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="1. Proxy inverso y balanceador">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#donde-termina-https" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Dónde termina HTTPS
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-crear-back2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. Crear back2
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="2. Crear back2">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#21-clonar-back1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.1 Clonar back1
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#22-darle-su-propia-identidad" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.2 Darle su propia identidad
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="2.2 Darle su propia identidad">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#el-nombre" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        El nombre
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#la-ip" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        La IP
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#las-claves-de-host-ssh" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Las claves de host SSH
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#la-pagina" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        La página
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#23-reiniciar-y-conectarte-a-back2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.3 Reiniciar y conectarte a back2
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-configurar-el-balanceador" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. Configurar el balanceador
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="3. Configurar el balanceador">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#31-el-certificado" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.1 El certificado
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#32-que-va-a-tener-el-sitio" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.2 Qué va a tener el sitio
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#33-crear-el-sitio" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.3 Crear el sitio
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#34-que-dice-el-sitio" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.4 Qué dice el sitio
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#35-activarlo" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.5 Activarlo
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#36-el-nombre-en-tu-ordenador" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.6 El nombre, en tu ordenador
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#37-probar-la-redireccion" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.7 Probar la redirección
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-ver-el-reparto" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. Ver el reparto
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="4. Ver el reparto">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#41-en-el-navegador" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.1 En el navegador
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#42-con-curl" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.2 Con curl
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#43-repartir-con-pesos" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.3 Repartir con pesos
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-cuando-cae-un-servidor" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. Cuando cae un servidor
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="5. Cuando cae un servidor">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#51-nginx-parado" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.1 Nginx parado
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#52-maquina-apagada" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.2 Máquina apagada
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#53-sin-nadie-detras" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.3 Sin nadie detrás
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6-comprobar-y-hacer-las-instantaneas" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. Comprobar y hacer las instantáneas
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="6. Comprobar y hacer las instantáneas">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#61-nadie-entra-directamente-en-back1-ni-en-back2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6.1 Nadie entra directamente en back1 ni en back2
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#62-las-instantaneas" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6.2 Las instantáneas
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#cuestiones-finales" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Cuestiones finales
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#entrega" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Entrega
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Entrega">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#documento-de-evidencias" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Documento de evidencias
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#criterios-de-evaluacion" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Criterios de evaluación
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#antes-de-entregar-comprueba-que" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Antes de entregar, comprueba que…
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#referencias" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Referencias
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+
+<h1 id="practica-25-balanceo-de-carga-con-nginx">Práctica 2.5 - Balanceo de carga con Nginx<a class="headerlink" href="#practica-25-balanceo-de-carga-con-nginx" title="Permanent link">&para;</a></h1>
+<div class="admonition tip">
+<p class="admonition-title">Cuándo se hace</p>
+<p>En el <strong>bloque 4</strong> de la <a href="../T2-arquitectura-web/">teoría del Tema 2</a>, con la <a href="../T2-practica-proxy/">práctica 2.4</a> terminada. Es la última práctica del tema.</p>
+</div>
+<div class="admonition abstract">
+<p class="admonition-title">Objetivos</p>
+<p>Al terminar esta práctica deberás ser capaz de:</p>
+<ol>
+<li>Añadir un segundo servidor de detrás clonando el primero.</li>
+<li>Configurar Nginx para que reparta las peticiones entre varios servidores.</li>
+<li>Servir el balanceador por HTTPS, con redirección desde HTTP.</li>
+<li>Comprobar qué pasa cuando cae uno de los servidores.</li>
+<li>Conocer otros métodos de reparto y cuándo usar cada uno.</li>
+</ol>
+</div>
+<div class="admonition info">
+<p class="admonition-title">Antes de empezar</p>
+<ul>
+<li>La práctica 2.4 funciona y tienes las instantáneas <code>p2.4-proxy</code> en la principal y <code>back1-listo</code> en <code>back1</code>.</li>
+<li>En tu ordenador caben tres máquinas encendidas a la vez: la principal y dos servidores de 512 MB.</li>
+</ul>
+<p>En los ejemplos el usuario de Debian es <code>alumno</code> y el apellido <code>garcia</code>. <strong>Escribe los tuyos en las cajas «Tu usuario» y «Tu apellido» de arriba</strong>: todos los comandos, <em>prompts</em> y ficheros de la página se cambian solos, y el botón de copiar ya copia el comando con tus datos. Si no ves las cajas (por ejemplo, en el PDF), cámbialos tú a mano.</p>
+</div>
+<div class="admonition info">
+<p class="admonition-title">Dónde se escribe cada comando</p>
+<p>En esta práctica trabajas con cuatro equipos. Cada bloque de comandos lleva encima, en su color, el equipo donde se escribe:</p>
+<table>
+<thead>
+<tr>
+<th>Etiqueta del bloque</th>
+<th>Equipo</th>
+<th>IP</th>
+<th><em>Prompt</em> que tienes que ver</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="fp-equipo fp-equipo--pc">Tu ordenador</span></td>
+<td>Tu Windows (o Linux, o macOS)</td>
+<td><code>192.168.56.1</code></td>
+<td><code>PS C:\Users\...&gt;</code> en PowerShell</td>
+</tr>
+<tr>
+<td><span class="fp-equipo fp-equipo--principal">La principal (.10), por SSH</span></td>
+<td><code>debian-garcia</code></td>
+<td><code>192.168.56.10</code></td>
+<td><code>alumno@debian-garcia:~$</code></td>
+</tr>
+<tr>
+<td><span class="fp-equipo fp-equipo--back1">back1 (.11), por SSH</span></td>
+<td><code>debian-garcia-back1</code></td>
+<td><code>192.168.56.11</code></td>
+<td><code>alumno@debian-garcia-back1:~$</code></td>
+</tr>
+<tr>
+<td><span class="fp-equipo fp-equipo--back2">back2 (.12), por SSH</span></td>
+<td><code>debian-garcia-back2</code></td>
+<td><code>192.168.56.12</code></td>
+<td><code>alumno@debian-garcia-back2:~$</code></td>
+</tr>
+</tbody>
+</table>
+<p>Mientras le das su identidad a <code>back2</code>, en el apartado 2.2, todavía tiene la IP y el nombre de <code>back1</code>. Esos bloques llevan la etiqueta <strong>El clon, back2 (todavía con la .11), por SSH</strong>, con raya discontinua.</p>
+<p>Tendrás <strong>cuatro pestañas</strong> abiertas en Terminal de Windows (o en PowerShell): una que se queda en tu ordenador y una con SSH a cada máquina virtual. Una pestaña nueva se abre con <strong>Ctrl+Mayús+T</strong> o con el <strong>+</strong> de arriba, y se cambia de una a otra con <strong>Ctrl+Tab</strong> o haciendo clic en ella. Antes de pulsar Enter, mira que el <em>prompt</em> de la pestaña coincide con la etiqueta del bloque.</p>
+<p>Los bloques sin etiqueta son lo que te tiene que salir o el contenido de un fichero.</p>
+</div>
+<hr />
+<h2 id="1-proxy-inverso-y-balanceador">1. Proxy inverso y balanceador<a class="headerlink" href="#1-proxy-inverso-y-balanceador" title="Permanent link">&para;</a></h2>
+<p>En la práctica 2.4, la principal era un proxy inverso que reenviaba todo a <strong>un</strong> servidor, <code>back1</code>. Un <strong>balanceador de carga</strong> es un proxy inverso que reparte las peticiones entre <strong>varios</strong>. En esta práctica, la principal seguirá recibiendo todas las peticiones de tu ordenador, pero se las pasará por turnos a <code>back1</code> y a un servidor nuevo, <code>back2</code>:</p>
+<p><img alt="Esquema de la práctica: tu ordenador (.1) hace cuatro peticiones por HTTPS al balanceador, Nginx en la principal (.10); la 1.ª y la 3.ª van por HTTP a back1 (.11) y la 2.ª y la 4.ª a back2 (.12). En la 2.4, todas iban a back1" class="diagrama" src="../img/T2-balanceo-reparto.svg" /></p>
+<p>Con cuatro peticiones se ven los dos motivos para usar un balanceador:</p>
+<ul>
+<li><strong>Capacidad.</strong> Cada servidor atiende dos de las cuatro peticiones. Si un servidor solo no da abasto, repartir el trabajo ayuda. No quiere decir que con dos servidores se atienda el doble: el balanceador, la red o una base de datos que compartan los dos pueden seguir siendo el límite.</li>
+<li><strong>Disponibilidad.</strong> Si <code>back2</code> se cae, el balanceador manda las cuatro a <code>back1</code> y la web sigue funcionando. Ningún servidor es imprescindible por sí solo. Lo comprobarás en el apartado 5.</li>
+</ul>
+<h3 id="donde-termina-https">Dónde termina HTTPS<a class="headerlink" href="#donde-termina-https" title="Permanent link">&para;</a></h3>
+<p>Fíjate en las flechas del esquema. Tu ordenador habla con el balanceador por <strong>HTTPS</strong>, y el balanceador habla con <code>back1</code> y <code>back2</code> por <strong>HTTP</strong>, sin cifrar:</p>
+<table>
+<thead>
+<tr>
+<th>Tramo</th>
+<th>Protocolo</th>
+<th>Quién cifra y descifra</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Tu ordenador y la principal</td>
+<td>HTTPS</td>
+<td>El navegador y el Nginx de la principal, con el certificado de <code>balanceo.garcia.test</code></td>
+</tr>
+<tr>
+<td>La principal y <code>back1</code> o <code>back2</code></td>
+<td>HTTP</td>
+<td>Nadie: viaja tal cual por la red Host-only</td>
+</tr>
+</tbody>
+</table>
+<p>El cifrado <strong>termina en el balanceador</strong>: allí se descifra la petición y desde allí sale otra vez, sin cifrar, hacia el servidor que toque. Así solo hace falta un certificado, en un solo sitio, y los servidores de detrás no gastan recursos en TLS.</p>
+<p>En este laboratorio es aceptable porque las tres máquinas están en tu propio ordenador y las páginas son de prueba. Que <code>back1</code> y <code>back2</code> solo acepten peticiones de la <code>.10</code> impide que alguien entre directamente en ellos, pero <strong>no cifra nada</strong>: cualquiera que pudiera ver esa red leería el tráfico. En una red compartida con otros equipos, o con datos sensibles (contraseñas, datos personales, pagos), también se usa HTTPS entre el balanceador y los servidores de detrás, y el balanceador comprueba sus certificados.</p>
+<h2 id="2-crear-back2">2. Crear back2<a class="headerlink" href="#2-crear-back2" title="Permanent link">&para;</a></h2>
+<p><code>back2</code> será una copia de <code>back1</code>, que ya tiene Nginx, la página y la regla que solo deja entrar al proxy. Lo harás como en la práctica 2.4, con dos diferencias: ahora el original es <code>back1</code>, y el clon nace con la IP <code>.11</code>.</p>
+<h3 id="21-clonar-back1">2.1 Clonar back1<a class="headerlink" href="#21-clonar-back1" title="Permanent link">&para;</a></h3>
+<ol>
+<li>
+<p>Apaga <code>back1</code>. En su pestaña (<code>alumno@debian-garcia-back1:~$</code>):</p>
+<div class="back1 highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>sudo<span class="w"> </span>poweroff
+</code></pre></div>
+<p>La sesión se corta y la pestaña vuelve a tu ordenador. La principal puede seguir encendida: tiene la <code>.10</code> y no molesta.</p>
+</li>
+<li>
+<p>En VirtualBox, espera a que <code>debian-garcia-back1</code> diga <strong>Powered Off</strong>.</p>
+</li>
+<li>Selecciona <code>debian-garcia-back1</code> en la lista de la izquierda. En el diálogo de clonado no se ve de qué máquina es la copia, así que compruébalo ahora: tiene que estar marcada <code>back1</code> y tiene que estar apagada.</li>
+<li>Clic derecho sobre ella y <strong>Clone</strong>.</li>
+<li><strong>Name:</strong> <code>debian-garcia-back2</code>. La carpeta (<strong>Path</strong>) déjala como viene.</li>
+<li><strong>MAC Address Policy:</strong> <strong>Generate new MAC addresses for all network adapters</strong>. Sin esto, <code>back1</code> y <code>back2</code> tendrían las mismas MAC y la red fallaría.</li>
+<li><strong>Clone type:</strong> <strong>Linked Clone</strong>. Al elegirlo, la opción <strong>Snapshots</strong> se queda en gris con <strong>Current Machine State</strong>: el clon sale de <code>back1</code> tal como está ahora.</li>
+<li>
+<p>Pulsa <strong>Finish</strong>.</p>
+<p><img alt="Diálogo de clonado de VirtualBox con el nombre debian-garcia-back2, MAC nuevas y clon enlazado" src="../img/T2-balanceo-clonar.png" /></p>
+<p>En tu versión de VirtualBox el diálogo puede tener otro aspecto, o ir en dos pantallas: lo que importa es el nombre, las MAC nuevas y el clon enlazado.</p>
+</li>
+<li>
+<p>En el árbol de instantáneas de <code>back1</code> aparecerá una nueva, que VirtualBox crea para que sirva de base al clon enlazado. No la borres.</p>
+</li>
+<li><code>back2</code> hereda la memoria de <code>back1</code>. Compruébalo con el clon seleccionado en <strong>Settings</strong>, <strong>System</strong>: <strong>Base Memory</strong> tiene que decir <strong>512 MB</strong>.</li>
+</ol>
+<h3 id="22-darle-su-propia-identidad">2.2 Darle su propia identidad<a class="headerlink" href="#22-darle-su-propia-identidad" title="Permanent link">&para;</a></h3>
+<ol>
+<li>Selecciona <code>debian-garcia-back2</code> y pulsa <strong>Start</strong>. Deja <code>back1</code> apagada, porque las dos tienen todavía la IP <code>.11</code>. Espera un minuto a que termine de arrancar.</li>
+<li>
+<p>En la pestaña que era de <code>back1</code>, que ahora está en tu ordenador, conéctate al clon:</p>
+<div class="pc highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="n">ssh</span> <span class="n">alumno</span><span class="nv">@192</span><span class="p">.</span><span class="n">168</span><span class="p">.</span><span class="n">56</span><span class="p">.</span><span class="n">11</span>
+</code></pre></div>
+<p>No te pedirá <code>yes</code>: el clon tiene las mismas claves que <code>back1</code> y tu ordenador ya las conoce. El <em>prompt</em> sale con el nombre de <code>back1</code>, porque es una copia exacta:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>alumno@debian-garcia-back1:~$
+</code></pre></div>
+<p>Es normal: estás en <code>back2</code>, aunque diga <code>back1</code>. Si se queda esperando y acaba en <code>Connection timed out</code>, el clon aún no ha terminado de arrancar. Espera un poco y vuelve a lanzar el mismo <code>ssh</code>.</p>
+</li>
+</ol>
+<p>Ahora le cambias cuatro cosas: el nombre, la IP, las claves SSH y la página. <strong>Todo lo de este apartado va en el clon</strong>, en esa sesión, aunque el <em>prompt</em> diga <code>debian-garcia-back1</code>. Por eso sus bloques llevan la etiqueta del clon con raya discontinua.</p>
+<h4 id="el-nombre">El nombre<a class="headerlink" href="#el-nombre" title="Permanent link">&para;</a></h4>
+<ol>
+<li>
+<p>Cambia el nombre de la máquina. Son los dos comandos de la práctica 2.4; ejecútalos de uno en uno:</p>
+<div class="clon-back2 highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>sudo<span class="w"> </span>hostnamectl<span class="w"> </span>set-hostname<span class="w"> </span>debian-garcia-back2
+</code></pre></div>
+<p>Te pedirá la contraseña de <code>alumno</code>. Al escribirla no se ve nada en pantalla; es normal.</p>
+<div class="clon-back2 highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>sudo<span class="w"> </span>sed<span class="w"> </span>-i<span class="w"> </span><span class="s1">'s/^127\.0\.1\.1.*/127.0.1.1\tdebian-garcia-back2/'</span><span class="w"> </span>/etc/hosts
+</code></pre></div>
+<p>Este segundo comando puede avisar <code>sudo: unable to resolve host debian-garcia-back2</code>. La máquina ya tiene el nombre nuevo, pero <code>/etc/hosts</code> todavía no: eso es justo lo que arregla este comando, y el aviso no volverá a salir.</p>
+</li>
+<li>
+<p>Comprueba el nombre. El <em>prompt</em> seguirá diciendo <code>debian-garcia-back1</code> hasta que vuelvas a entrar, pero el sistema ya lo tiene:</p>
+<div class="clon-back2 highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>hostnamectl<span class="w"> </span><span class="p">|</span><span class="w"> </span>head<span class="w"> </span>-1
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a> Static hostname: debian-garcia-back2
+</code></pre></div>
+<p>Antes de esa línea pueden salir dos avisos <code>Failed to query product UUID: Access denied</code> y <code>Failed to query hardware serial: Access denied</code>. Salen porque lo ejecutas sin <code>sudo</code> y no tienen importancia.</p>
+</li>
+<li>
+<p>Comprueba también <code>/etc/hosts</code>:</p>
+<div class="clon-back2 highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>grep<span class="w"> </span><span class="m">127</span>.0.1.1<span class="w"> </span>/etc/hosts
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>127.0.1.1   debian-garcia-back2
+</code></pre></div>
+<p>Si sigue saliendo <code>debian-garcia-back1</code>, vuelve a ejecutar el comando <code>sed</code> del paso 1.</p>
+</li>
+</ol>
+<h4 id="la-ip">La IP<a class="headerlink" href="#la-ip" title="Permanent link">&para;</a></h4>
+<p>En cada edición con <strong>nano</strong> tienes las teclas paso a paso. Abajo del todo, nano las recuerda: <code>^</code> es <strong>Ctrl</strong> y <code>M-</code> es <strong>Alt</strong>. Si nano dice <code>[ Read-only ]</code> en la parte de abajo, o al guardar sale <code>Permission denied</code>, lo abriste sin <code>sudo</code> y no te dejará guardar: sal con <strong>Ctrl+X</strong> y vuelve a abrirlo con <code>sudo nano</code>.</p>
+<ol>
+<li>
+<p>Abre el fichero de red:</p>
+<div class="clon-back2 highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>sudo<span class="w"> </span>nano<span class="w"> </span>/etc/network/interfaces
+</code></pre></div>
+</li>
+<li>
+<p>Verás dos interfaces. <code>enp0s3</code> es la de NAT, la que sale a Internet: no la toques. <code>enp0s8</code> es la Host-only, y en su línea <code>address</code> está la IP. Baja con las flechas hasta esa línea, la última.</p>
+</li>
+<li>
+<p>Pulsa <strong>Ctrl+E</strong> para ir al final de la línea, borra el <code>1/24</code> con la tecla de borrar hacia atrás y escribe <code>2/24</code>. La línea pasa de <code>192.168.56.11/24</code> a <code>192.168.56.12/24</code>: el <code>/24</code> se queda. Si te lías, <strong>Alt+U</strong> deshace.</p>
+<p><img alt="nano con /etc/network/interfaces: enp0s3 sigue con dhcp y la línea address de enp0s8 dice 192.168.56.12/24" src="../img/T2-balanceo-ip-back2.png" /></p>
+<p>El asterisco que aparece arriba, junto al nombre del fichero, quiere decir que hay cambios sin guardar.</p>
+</li>
+<li>
+<p>Guarda con <strong>Ctrl+O</strong> y <strong>Enter</strong>. El asterisco desaparece.</p>
+</li>
+<li>Sal con <strong>Ctrl+X</strong>.</li>
+<li>
+<p>Comprueba la línea:</p>
+<div class="clon-back2 highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>grep<span class="w"> </span>address<span class="w"> </span>/etc/network/interfaces
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>    address 192.168.56.12/24
+</code></pre></div>
+<p>Si sale otra cosa, vuelve al paso 1.</p>
+</li>
+</ol>
+<p>La IP nueva no se aplica hasta que reinicies, así que tu sesión SSH sigue viva en la <code>.11</code>.</p>
+<h4 id="las-claves-de-host-ssh">Las claves de host SSH<a class="headerlink" href="#las-claves-de-host-ssh" title="Permanent link">&para;</a></h4>
+<p>El clon tiene las mismas claves que <code>back1</code>, así que las dos máquinas tendrían la misma huella y no podrías distinguirlas.</p>
+<ol>
+<li>
+<p>Borra las claves:</p>
+<div class="clon-back2 highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>sudo<span class="w"> </span>rm<span class="w"> </span>/etc/ssh/ssh_host_*
+</code></pre></div>
+<p>No sale nada: en Linux, que no salga nada quiere decir que ha ido bien.</p>
+</li>
+<li>
+<p>Genera unas nuevas:</p>
+<div class="clon-back2 highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>sudo<span class="w"> </span>dpkg-reconfigure<span class="w"> </span>openssh-server
+</code></pre></div>
+<p>Si aparece la pantalla azul <strong>Configuring openssh-server</strong>, es la misma de la práctica 2.4: deja marcada <strong>keep the local version currently installed</strong> y pulsa <strong>Enter</strong>.</p>
+<p>Después salen tres líneas <code>Creating SSH2 ... key</code>, cada una seguida de su huella (<code>SHA256:...</code>) y de <code>root@debian-garcia-back2</code>, ya con el nombre nuevo. La última línea es <code>ssh.socket is a disabled or a static unit not running, not starting it.</code>, que no es un error: en tu máquina, SSH no arranca por <em>socket</em>.</p>
+</li>
+<li>
+<p>Comprueba la huella de la clave <code>ED25519</code>:</p>
+<div class="clon-back2 highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a>ssh-keygen<span class="w"> </span>-lf<span class="w"> </span>/etc/ssh/ssh_host_ed25519_key.pub
+</code></pre></div>
+<p>Sale una línea con este formato, con tu huella en lugar de los puntos:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a>256 SHA256:... root@debian-garcia-back2 (ED25519)
+</code></pre></div>
+<p>Tiene que ser la misma que salió junto a <code>ED25519</code> en el paso 2. <strong>Apúntala</strong> (lo que va detrás de <code>SHA256:</code>), porque la vas a comparar en cuanto te conectes a la <code>.12</code>.</p>
+</li>
+</ol>
+<h4 id="la-pagina">La página<a class="headerlink" href="#la-pagina" title="Permanent link">&para;</a></h4>
+<p><code>back2</code> sirve la misma página que <code>back1</code>. Le cambias tres cosas para distinguirlas de un vistazo: el nombre (<code>back1</code> aparece en el título, en el encabezado y en el nombre del equipo), la IP y el color de fondo.</p>
+<ol>
+<li>
+<p>Abre la página:</p>
+<div class="clon-back2 highlight"><pre><span></span><code><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a>sudo<span class="w"> </span>nano<span class="w"> </span>/var/www/html/index.html
+</code></pre></div>
+</li>
+<li>
+<p>Pulsa <strong>Ctrl+\</strong> para buscar y reemplazar. Abajo pone <code>Search (to replace):</code>. Escribe <code>back1</code> y pulsa <strong>Enter</strong>.</p>
+</li>
+<li>Ahora pone <code>Replace with:</code>. Escribe <code>back2</code> y pulsa <strong>Enter</strong>.</li>
+<li>Te pregunta <code>Replace this instance?</code>. Pulsa <strong>A</strong> (<em>All</em>) para cambiarlas todas. Abajo te dice cuántas ha cambiado: tienen que ser tres.</li>
+<li>Repite los pasos 2 a 4 para cambiar <code>56.11</code> por <code>56.12</code>.</li>
+<li>Repite los pasos 2 a 4 para cambiar el color: <code>d7efe7</code> por <code>fcebd2</code>.</li>
+<li>Guarda con <strong>Ctrl+O</strong> y <strong>Enter</strong>, y sal con <strong>Ctrl+X</strong>.</li>
+<li>
+<p>Comprueba cómo ha quedado:</p>
+<div class="clon-back2 highlight"><pre><span></span><code><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a>cat<span class="w"> </span>/var/www/html/index.html
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a><span class="cp">&lt;!DOCTYPE html&gt;</span>
+<a id="__codelineno-18-2" name="__codelineno-18-2" href="#__codelineno-18-2"></a><span class="p">&lt;</span><span class="nt">html</span> <span class="na">lang</span><span class="o">=</span><span class="s">"es"</span><span class="p">&gt;</span>
+<a id="__codelineno-18-3" name="__codelineno-18-3" href="#__codelineno-18-3"></a><span class="p">&lt;</span><span class="nt">head</span><span class="p">&gt;&lt;</span><span class="nt">meta</span> <span class="na">charset</span><span class="o">=</span><span class="s">"utf-8"</span><span class="p">&gt;&lt;</span><span class="nt">title</span><span class="p">&gt;</span>back2<span class="p">&lt;/</span><span class="nt">title</span><span class="p">&gt;&lt;/</span><span class="nt">head</span><span class="p">&gt;</span>
+<a id="__codelineno-18-4" name="__codelineno-18-4" href="#__codelineno-18-4"></a><span class="p">&lt;</span><span class="nt">body</span> <span class="na">style</span><span class="o">=</span><span class="s">"font-family:sans-serif;background:#fcebd2;text-align:center;padding-top:15%"</span><span class="p">&gt;</span>
+<a id="__codelineno-18-5" name="__codelineno-18-5" href="#__codelineno-18-5"></a><span class="p">&lt;</span><span class="nt">h1</span><span class="p">&gt;</span>Servidor back2<span class="p">&lt;/</span><span class="nt">h1</span><span class="p">&gt;</span>
+<a id="__codelineno-18-6" name="__codelineno-18-6" href="#__codelineno-18-6"></a><span class="p">&lt;</span><span class="nt">p</span><span class="p">&gt;</span>debian-garcia-back2<span class="p">&lt;/</span><span class="nt">p</span><span class="p">&gt;</span>
+<a id="__codelineno-18-7" name="__codelineno-18-7" href="#__codelineno-18-7"></a><span class="p">&lt;</span><span class="nt">p</span><span class="p">&gt;</span>192.168.56.12<span class="p">&lt;/</span><span class="nt">p</span><span class="p">&gt;</span>
+<a id="__codelineno-18-8" name="__codelineno-18-8" href="#__codelineno-18-8"></a><span class="p">&lt;/</span><span class="nt">body</span><span class="p">&gt;</span>
+<a id="__codelineno-18-9" name="__codelineno-18-9" href="#__codelineno-18-9"></a><span class="p">&lt;/</span><span class="nt">html</span><span class="p">&gt;</span>
+</code></pre></div>
+<p>No tiene que quedar ningún <code>back1</code>, <code>.11</code> ni <code>d7efe7</code>. Si queda alguno, vuelve a abrir el fichero y cámbialo a mano.</p>
+</li>
+</ol>
+<h3 id="23-reiniciar-y-conectarte-a-back2">2.3 Reiniciar y conectarte a back2<a class="headerlink" href="#23-reiniciar-y-conectarte-a-back2" title="Permanent link">&para;</a></h3>
+<ol>
+<li>
+<p>Reinicia el clon:</p>
+<div class="clon-back2 highlight"><pre><span></span><code><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a>sudo<span class="w"> </span>reboot
+</code></pre></div>
+<p>La sesión SSH se corta, porque al volver la máquina ya tendrá la <code>.12</code>. Esa pestaña vuelve a tu ordenador (<code>PS C:\Users\...&gt;</code>).</p>
+</li>
+<li>
+<p>Espera un minuto y, en esa misma pestaña, conéctate a la IP nueva:</p>
+<div class="pc highlight"><pre><span></span><code><a id="__codelineno-20-1" name="__codelineno-20-1" href="#__codelineno-20-1"></a><span class="n">ssh</span> <span class="n">alumno</span><span class="nv">@192</span><span class="p">.</span><span class="n">168</span><span class="p">.</span><span class="n">56</span><span class="p">.</span><span class="n">12</span>
+</code></pre></div>
+<p>Es la primera vez que entras en la <code>.12</code>, así que SSH te enseña su huella y te pregunta:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-21-1" name="__codelineno-21-1" href="#__codelineno-21-1"></a>The authenticity of host '192.168.56.12 (192.168.56.12)' can't be established.
+<a id="__codelineno-21-2" name="__codelineno-21-2" href="#__codelineno-21-2"></a>ED25519 key fingerprint is SHA256:...
+<a id="__codelineno-21-3" name="__codelineno-21-3" href="#__codelineno-21-3"></a>Are you sure you want to continue connecting (yes/no/[fingerprint])?
+</code></pre></div>
+</li>
+<li>
+<p>Compárala con la que apuntaste. Si es la misma, escribe <code>yes</code> y pulsa <strong>Enter</strong>. Si no lo es, escribe <code>no</code> y revisa que te conectas a la IP correcta.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-22-1" name="__codelineno-22-1" href="#__codelineno-22-1"></a>Warning: Permanently added '192.168.56.12' (ED25519) to the list of known hosts.
+</code></pre></div>
+<p>Esa línea confirma que tu ordenador ha guardado la huella de <code>back2</code>: las próximas veces no te preguntará. En el mensaje de bienvenida, la línea que empieza por <code>Linux</code> lleva ya el nombre nuevo, y el <em>prompt</em> también:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-23-1" name="__codelineno-23-1" href="#__codelineno-23-1"></a>alumno@debian-garcia-back2:~$
+</code></pre></div>
+<p>Esta pestaña se queda para <code>back2</code>. Si sale <code>Connection timed out</code>, <code>back2</code> no tiene la <code>.12</code>: entra por la ventana de VirtualBox y revisa <code>/etc/network/interfaces</code>.</p>
+</li>
+<li>
+<p>En VirtualBox, arranca <code>debian-garcia-back1</code> y espera a que termine de arrancar.</p>
+</li>
+<li>
+<p>Abre otra pestaña con <strong>Ctrl+Mayús+T</strong> y conéctate a <code>back1</code>:</p>
+<div class="pc highlight"><pre><span></span><code><a id="__codelineno-24-1" name="__codelineno-24-1" href="#__codelineno-24-1"></a><span class="n">ssh</span> <span class="n">alumno</span><span class="nv">@192</span><span class="p">.</span><span class="n">168</span><span class="p">.</span><span class="n">56</span><span class="p">.</span><span class="n">11</span>
+</code></pre></div>
+<p>El <em>prompt</em> tiene que ser <code>alumno@debian-garcia-back1:~$</code>. No te pregunta nada, porque la huella de la <code>.11</code> vuelve a ser la de <code>back1</code>.</p>
+</li>
+<li>
+<p>Comprueba que tienes las cuatro pestañas: tu ordenador, la principal (<code>alumno@debian-garcia:~$</code>), <code>back1</code> y <code>back2</code>. Si la de la principal se ha cerrado, vuelve a abrirla con <code>ssh alumno@192.168.56.10</code>.</p>
+</li>
+</ol>
+<h2 id="3-configurar-el-balanceador">3. Configurar el balanceador<a class="headerlink" href="#3-configurar-el-balanceador" title="Permanent link">&para;</a></h2>
+<p>Todo este apartado, salvo el fichero <code>hosts</code> y la prueba final, va en la <strong>principal</strong>: ve a su pestaña y comprueba que el <em>prompt</em> es <code>alumno@debian-garcia:~$</code>.</p>
+<p>No vas a quitar nada de la práctica 2.4. El mismo Nginx de la principal puede atender varios sitios, cada uno con su nombre:</p>
+<table>
+<thead>
+<tr>
+<th>Nombre que pides</th>
+<th>Sitio</th>
+<th>Adónde va la petición</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>app.garcia.test</code></td>
+<td>El de la práctica 2.4</td>
+<td>Siempre a <code>back1</code></td>
+</tr>
+<tr>
+<td><code>balanceo.garcia.test</code></td>
+<td>El nuevo, de esta práctica</td>
+<td>Por turnos, a <code>back1</code> o a <code>back2</code></td>
+</tr>
+</tbody>
+</table>
+<p>El sitio nuevo sigue siendo un proxy inverso: recibe la petición y se la pasa a otro servidor. La diferencia es que tiene varios donde elegir. Y el nombre nuevo no sustituye al anterior: <code>app.garcia.test</code> sigue funcionando igual que antes.</p>
+<h3 id="31-el-certificado">3.1 El certificado<a class="headerlink" href="#31-el-certificado" title="Permanent link">&para;</a></h3>
+<p>El balanceador se sirve por HTTPS, así que necesita un certificado. No vale el de <code>web1.garcia.test</code> de la práctica 2.2, aunque esté en la misma máquina y en la misma IP: el navegador mira el <strong>nombre</strong> que has pedido y comprueba que está en el campo <code>subjectAltName</code> del certificado. Si pides <code>balanceo.garcia.test</code> y el certificado dice <code>web1.garcia.test</code>, el navegador lo rechaza.</p>
+<p>El comando crea dos ficheros, como en la práctica 2.2:</p>
+<table>
+<thead>
+<tr>
+<th>Fichero</th>
+<th>Qué contiene</th>
+<th>Quién lo ve</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>balanceo.garcia.test.crt</code></td>
+<td>El certificado: el nombre del sitio y la clave pública</td>
+<td>Cualquiera. Nginx se lo envía al navegador en cada conexión</td>
+</tr>
+<tr>
+<td><code>balanceo.garcia.test.key</code></td>
+<td>La clave privada, que demuestra que el certificado es tuyo</td>
+<td>Solo <code>root</code> y Nginx. No sale nunca de la máquina</td>
+</tr>
+</tbody>
+</table>
+<p>Se crean en la principal porque es la máquina que recibe las conexiones HTTPS. <code>back1</code> y <code>back2</code> no lo necesitan: hablan por HTTP con la principal.</p>
+<p>Es un certificado <strong>autofirmado</strong>, como el de la práctica 2.2: lo firmas tú, no una autoridad en la que confíe el navegador. Por eso Chrome te avisará la primera vez que entres.</p>
+<ol>
+<li>
+<p>Crea el certificado. Es un solo comando, partido en varias líneas; cópialo entero:</p>
+<div class="principal highlight"><pre><span></span><code><a id="__codelineno-25-1" name="__codelineno-25-1" href="#__codelineno-25-1"></a>sudo<span class="w"> </span>openssl<span class="w"> </span>req<span class="w"> </span>-x509<span class="w"> </span>-newkey<span class="w"> </span>rsa:2048<span class="w"> </span>-nodes<span class="w"> </span>-days<span class="w"> </span><span class="m">365</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-25-2" name="__codelineno-25-2" href="#__codelineno-25-2"></a><span class="w">  </span>-keyout<span class="w"> </span>/etc/nginx/ssl/balanceo.garcia.test.key<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-25-3" name="__codelineno-25-3" href="#__codelineno-25-3"></a><span class="w">  </span>-out<span class="w"> </span>/etc/nginx/ssl/balanceo.garcia.test.crt<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-25-4" name="__codelineno-25-4" href="#__codelineno-25-4"></a><span class="w">  </span>-subj<span class="w"> </span><span class="s2">"/C=ES/O=2DAW/OU=Despliegue - Garcia/CN=balanceo.garcia.test"</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-25-5" name="__codelineno-25-5" href="#__codelineno-25-5"></a><span class="w">  </span>-addext<span class="w"> </span><span class="s2">"subjectAltName=DNS:balanceo.garcia.test"</span>
+</code></pre></div>
+<p>Sale una línea de puntos y signos <code>+</code> mientras genera la clave. Si sale <code>No such file or directory</code>, no tienes la carpeta <code>/etc/nginx/ssl</code> de la práctica 2.2: créala con <code>sudo mkdir -p /etc/nginx/ssl</code> y repite el comando.</p>
+</li>
+<li>
+<p>Comprueba que están los dos ficheros nuevos:</p>
+<div class="principal highlight"><pre><span></span><code><a id="__codelineno-26-1" name="__codelineno-26-1" href="#__codelineno-26-1"></a>sudo<span class="w"> </span>ls<span class="w"> </span>-l<span class="w"> </span>/etc/nginx/ssl
+</code></pre></div>
+<p>Junto a los de <code>web1</code> y <code>web2</code> tienen que salir <code>balanceo.garcia.test.crt</code>, con permisos <code>-rw-r--r--</code>, y <code>balanceo.garcia.test.key</code>, con <code>-rw-------</code>.</p>
+</li>
+</ol>
+<h3 id="32-que-va-a-tener-el-sitio">3.2 Qué va a tener el sitio<a class="headerlink" href="#32-que-va-a-tener-el-sitio" title="Permanent link">&para;</a></h3>
+<p>Antes de escribirlo, mira sus cuatro partes:</p>
+<table>
+<thead>
+<tr>
+<th>Parte</th>
+<th>Qué hace</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>upstream backends { ... }</code></td>
+<td>Define el <strong>grupo</strong> de servidores entre los que se reparte. <code>backends</code> es el nombre del grupo, no otra máquina</td>
+</tr>
+<tr>
+<td><code>server { listen 80; ... }</code></td>
+<td>Recibe las peticiones por HTTP y le dice al navegador que vuelva por HTTPS. No contacta con <code>back1</code> ni con <code>back2</code></td>
+</tr>
+<tr>
+<td><code>server { listen 443 ssl; ... }</code></td>
+<td>Recibe las peticiones por HTTPS, con el certificado del apartado 3.1</td>
+</tr>
+<tr>
+<td><code>location / { ... }</code>, dentro del anterior</td>
+<td>Reenvía cada petición, por HTTP, a uno de los servidores del grupo</td>
+</tr>
+</tbody>
+</table>
+<h3 id="33-crear-el-sitio">3.3 Crear el sitio<a class="headerlink" href="#33-crear-el-sitio" title="Permanent link">&para;</a></h3>
+<ol>
+<li>
+<p>Abre un fichero nuevo para el sitio:</p>
+<div class="principal highlight"><pre><span></span><code><a id="__codelineno-27-1" name="__codelineno-27-1" href="#__codelineno-27-1"></a>sudo<span class="w"> </span>nano<span class="w"> </span>/etc/nginx/sites-available/balanceo.garcia.test
+</code></pre></div>
+</li>
+<li>
+<p>Es un fichero nuevo, así que nano sale vacío (<code>[ New File ]</code>).</p>
+</li>
+<li>
+<p>Copia este contenido y pégalo con <strong>clic derecho</strong>:</p>
+<div class="highlight"><span class="filename">/etc/nginx/sites-available/balanceo.garcia.test</span><pre><span></span><code><a id="__codelineno-28-1" name="__codelineno-28-1" href="#__codelineno-28-1"></a><span class="k">upstream</span><span class="w"> </span><span class="s">backends</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-28-2" name="__codelineno-28-2" href="#__codelineno-28-2"></a><span class="w">    </span><span class="kn">zone</span><span class="w"> </span><span class="s">backends</span><span class="w"> </span><span class="mi">64k</span><span class="p">;</span>
+<a id="__codelineno-28-3" name="__codelineno-28-3" href="#__codelineno-28-3"></a><span class="w">    </span><span class="kn">server</span><span class="w"> </span><span class="mi">192</span><span class="s">.168.56.11</span><span class="p">;</span>
+<a id="__codelineno-28-4" name="__codelineno-28-4" href="#__codelineno-28-4"></a><span class="w">    </span><span class="kn">server</span><span class="w"> </span><span class="mi">192</span><span class="s">.168.56.12</span><span class="p">;</span>
+<a id="__codelineno-28-5" name="__codelineno-28-5" href="#__codelineno-28-5"></a><span class="p">}</span>
+<a id="__codelineno-28-6" name="__codelineno-28-6" href="#__codelineno-28-6"></a>
+<a id="__codelineno-28-7" name="__codelineno-28-7" href="#__codelineno-28-7"></a><span class="k">server</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-28-8" name="__codelineno-28-8" href="#__codelineno-28-8"></a><span class="w">    </span><span class="kn">listen</span><span class="w"> </span><span class="mi">80</span><span class="p">;</span>
+<a id="__codelineno-28-9" name="__codelineno-28-9" href="#__codelineno-28-9"></a><span class="w">    </span><span class="kn">listen</span><span class="w"> </span><span class="s">[::]:80</span><span class="p">;</span>
+<a id="__codelineno-28-10" name="__codelineno-28-10" href="#__codelineno-28-10"></a><span class="w">    </span><span class="kn">server_name</span><span class="w"> </span><span class="s">balanceo.garcia.test</span><span class="p">;</span>
+<a id="__codelineno-28-11" name="__codelineno-28-11" href="#__codelineno-28-11"></a>
+<a id="__codelineno-28-12" name="__codelineno-28-12" href="#__codelineno-28-12"></a><span class="w">    </span><span class="kn">access_log</span><span class="w"> </span><span class="s">/var/log/nginx/balanceo.access.log</span><span class="p">;</span>
+<a id="__codelineno-28-13" name="__codelineno-28-13" href="#__codelineno-28-13"></a>
+<a id="__codelineno-28-14" name="__codelineno-28-14" href="#__codelineno-28-14"></a><span class="w">    </span><span class="kn">return</span><span class="w"> </span><span class="mi">301</span><span class="w"> </span><span class="s">https://</span><span class="nv">$host$request_uri</span><span class="p">;</span>
+<a id="__codelineno-28-15" name="__codelineno-28-15" href="#__codelineno-28-15"></a><span class="p">}</span>
+<a id="__codelineno-28-16" name="__codelineno-28-16" href="#__codelineno-28-16"></a>
+<a id="__codelineno-28-17" name="__codelineno-28-17" href="#__codelineno-28-17"></a><span class="k">server</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-28-18" name="__codelineno-28-18" href="#__codelineno-28-18"></a><span class="w">    </span><span class="kn">listen</span><span class="w"> </span><span class="mi">443</span><span class="w"> </span><span class="s">ssl</span><span class="p">;</span>
+<a id="__codelineno-28-19" name="__codelineno-28-19" href="#__codelineno-28-19"></a><span class="w">    </span><span class="kn">listen</span><span class="w"> </span><span class="s">[::]:443</span><span class="w"> </span><span class="s">ssl</span><span class="p">;</span>
+<a id="__codelineno-28-20" name="__codelineno-28-20" href="#__codelineno-28-20"></a><span class="w">    </span><span class="kn">http2</span><span class="w"> </span><span class="no">on</span><span class="p">;</span>
+<a id="__codelineno-28-21" name="__codelineno-28-21" href="#__codelineno-28-21"></a><span class="w">    </span><span class="kn">server_name</span><span class="w"> </span><span class="s">balanceo.garcia.test</span><span class="p">;</span>
+<a id="__codelineno-28-22" name="__codelineno-28-22" href="#__codelineno-28-22"></a>
+<a id="__codelineno-28-23" name="__codelineno-28-23" href="#__codelineno-28-23"></a><span class="w">    </span><span class="kn">ssl_certificate</span><span class="w">     </span><span class="s">/etc/nginx/ssl/balanceo.garcia.test.crt</span><span class="p">;</span>
+<a id="__codelineno-28-24" name="__codelineno-28-24" href="#__codelineno-28-24"></a><span class="w">    </span><span class="kn">ssl_certificate_key</span><span class="w"> </span><span class="s">/etc/nginx/ssl/balanceo.garcia.test.key</span><span class="p">;</span>
+<a id="__codelineno-28-25" name="__codelineno-28-25" href="#__codelineno-28-25"></a>
+<a id="__codelineno-28-26" name="__codelineno-28-26" href="#__codelineno-28-26"></a><span class="w">    </span><span class="kn">access_log</span><span class="w"> </span><span class="s">/var/log/nginx/balanceo.access.log</span><span class="p">;</span>
+<a id="__codelineno-28-27" name="__codelineno-28-27" href="#__codelineno-28-27"></a><span class="w">    </span><span class="kn">error_log</span><span class="w">  </span><span class="s">/var/log/nginx/balanceo.error.log</span><span class="p">;</span>
+<a id="__codelineno-28-28" name="__codelineno-28-28" href="#__codelineno-28-28"></a>
+<a id="__codelineno-28-29" name="__codelineno-28-29" href="#__codelineno-28-29"></a><span class="w">    </span><span class="kn">location</span><span class="w"> </span><span class="s">/</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-28-30" name="__codelineno-28-30" href="#__codelineno-28-30"></a><span class="w">        </span><span class="kn">proxy_pass</span><span class="w"> </span><span class="s">http://backends</span><span class="p">;</span>
+<a id="__codelineno-28-31" name="__codelineno-28-31" href="#__codelineno-28-31"></a><span class="w">        </span><span class="kn">proxy_set_header</span><span class="w"> </span><span class="s">Host</span><span class="w">              </span><span class="nv">$host</span><span class="p">;</span>
+<a id="__codelineno-28-32" name="__codelineno-28-32" href="#__codelineno-28-32"></a><span class="w">        </span><span class="kn">proxy_set_header</span><span class="w"> </span><span class="s">X-Real-IP</span><span class="w">         </span><span class="nv">$remote_addr</span><span class="p">;</span>
+<a id="__codelineno-28-33" name="__codelineno-28-33" href="#__codelineno-28-33"></a><span class="w">        </span><span class="kn">proxy_set_header</span><span class="w"> </span><span class="s">X-Forwarded-For</span><span class="w">   </span><span class="nv">$proxy_add_x_forwarded_for</span><span class="p">;</span>
+<a id="__codelineno-28-34" name="__codelineno-28-34" href="#__codelineno-28-34"></a><span class="w">        </span><span class="kn">proxy_set_header</span><span class="w"> </span><span class="s">X-Forwarded-Proto</span><span class="w"> </span><span class="nv">$scheme</span><span class="p">;</span>
+<a id="__codelineno-28-35" name="__codelineno-28-35" href="#__codelineno-28-35"></a><span class="w">        </span><span class="kn">proxy_connect_timeout</span><span class="w"> </span><span class="s">2s</span><span class="p">;</span>
+<a id="__codelineno-28-36" name="__codelineno-28-36" href="#__codelineno-28-36"></a><span class="w">        </span><span class="kn">add_header</span><span class="w"> </span><span class="s">X-Upstream</span><span class="w"> </span><span class="nv">$upstream_addr</span><span class="w"> </span><span class="s">always</span><span class="p">;</span>
+<a id="__codelineno-28-37" name="__codelineno-28-37" href="#__codelineno-28-37"></a><span class="w">    </span><span class="p">}</span>
+<a id="__codelineno-28-38" name="__codelineno-28-38" href="#__codelineno-28-38"></a><span class="p">}</span>
+</code></pre></div>
+</li>
+<li>
+<p>Guarda con <strong>Ctrl+O</strong> y <strong>Enter</strong>.</p>
+</li>
+<li>Sal con <strong>Ctrl+X</strong>.</li>
+<li>
+<p>Comprueba que está entero:</p>
+<div class="principal highlight"><pre><span></span><code><a id="__codelineno-29-1" name="__codelineno-29-1" href="#__codelineno-29-1"></a>cat<span class="w"> </span>/etc/nginx/sites-available/balanceo.garcia.test
+</code></pre></div>
+<p>Tiene que salir lo mismo que has pegado, de <code>upstream backends {</code> a la última <code>}</code>.</p>
+</li>
+</ol>
+<h3 id="34-que-dice-el-sitio">3.4 Qué dice el sitio<a class="headerlink" href="#34-que-dice-el-sitio" title="Permanent link">&para;</a></h3>
+<p><strong>El grupo.</strong> Las líneas que no conocías de la práctica 2.4 están en <code>upstream</code>:</p>
+<table>
+<thead>
+<tr>
+<th>Línea</th>
+<th>Qué hace</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>upstream backends {</code></td>
+<td>Abre el grupo y le pone nombre. Es el nombre que se usa después en <code>proxy_pass</code></td>
+</tr>
+<tr>
+<td><code>zone backends 64k;</code></td>
+<td>Una zona de memoria <strong>compartida</strong> para el grupo. Nginx tiene varios procesos trabajadores (lo viste en la teoría) y, sin esta línea, cada uno lleva su propio turno: el reparto deja de alternar de forma ordenada</td>
+</tr>
+<tr>
+<td><code>server 192.168.56.11;</code> y <code>server 192.168.56.12;</code></td>
+<td>Los servidores del grupo. Como no llevan puerto, Nginx usa el 80</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Las dos entradas.</strong> El primer <code>server</code> atiende el puerto 80 y solo responde con un <code>301</code>, que le dice al navegador que vuelva a pedir lo mismo por <code>https://</code>. El segundo atiende el 443 con el certificado. Los dos tienen el mismo <code>server_name</code>.</p>
+<p><strong>El reenvío.</strong> Dentro de <code>location /</code>:</p>
+<table>
+<thead>
+<tr>
+<th>Línea</th>
+<th>Qué hace</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>proxy_pass http://backends;</code></td>
+<td>En lugar de una IP, el nombre del grupo: cada petición va a uno de sus servidores</td>
+</tr>
+<tr>
+<td>Las cuatro <code>proxy_set_header</code></td>
+<td>Las mismas cabeceras de la práctica 2.4. <code>X-Forwarded-Proto</code> ahora le dice a los de detrás que el cliente llegó por <code>https</code></td>
+</tr>
+<tr>
+<td><code>proxy_connect_timeout 2s;</code></td>
+<td>Si un servidor no acepta la conexión en 2 segundos, ese intento se da por fallido y se prueba el siguiente. Si no lo pones, el máximo es de 60 segundos</td>
+</tr>
+<tr>
+<td><code>add_header X-Upstream $upstream_addr always;</code></td>
+<td>Añade a la respuesta una cabecera con el servidor que la ha atendido. <code>always</code> hace que salga también en las respuestas de error</td>
+</tr>
+</tbody>
+</table>
+<p><strong>¿Por qué <code>http://backends</code> y no <code>https://</code>?</strong> Son dos conexiones distintas. <code>listen 443 ssl</code> decide cómo llega la petición de tu ordenador: por HTTPS. <code>proxy_pass</code> decide cómo sale hacia el grupo: por HTTP, al puerto 80 de <code>back1</code> y <code>back2</code>, que es donde escucha su Nginx. Si cambiaras solo <code>http</code> por <code>https</code>, la principal intentaría hablar TLS con un puerto 80 que no lo entiende, y fallaría. Para cifrar también ese tramo, <code>back1</code> y <code>back2</code> tendrían que servir HTTPS con su propio certificado, en su puerto, y el balanceador tendría que comprobar esos certificados.</p>
+<h3 id="35-activarlo">3.5 Activarlo<a class="headerlink" href="#35-activarlo" title="Permanent link">&para;</a></h3>
+<p>Sigues en la principal (<code>alumno@debian-garcia:~$</code>).</p>
+<ol>
+<li>
+<p>Activa el sitio con un enlace en <code>sites-enabled</code>:</p>
+<div class="principal highlight"><pre><span></span><code><a id="__codelineno-30-1" name="__codelineno-30-1" href="#__codelineno-30-1"></a>sudo<span class="w"> </span>ln<span class="w"> </span>-s<span class="w"> </span>/etc/nginx/sites-available/balanceo.garcia.test<span class="w"> </span>/etc/nginx/sites-enabled/
+</code></pre></div>
+<p>No sale nada. Si sale <code>File exists</code>, el enlace ya estaba: sigue al paso 2.</p>
+</li>
+<li>
+<p>Comprueba que el enlace está:</p>
+<div class="principal highlight"><pre><span></span><code><a id="__codelineno-31-1" name="__codelineno-31-1" href="#__codelineno-31-1"></a>ls<span class="w"> </span>-l<span class="w"> </span>/etc/nginx/sites-enabled/
+</code></pre></div>
+<p>Tiene que salir una línea con <code>balanceo.garcia.test -&gt; /etc/nginx/sites-available/balanceo.garcia.test</code>, junto a las de tus otros sitios.</p>
+</li>
+<li>
+<p>Comprueba la configuración:</p>
+<div class="principal highlight"><pre><span></span><code><a id="__codelineno-32-1" name="__codelineno-32-1" href="#__codelineno-32-1"></a>sudo<span class="w"> </span>nginx<span class="w"> </span>-t
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-33-1" name="__codelineno-33-1" href="#__codelineno-33-1"></a>nginx: the configuration file /etc/nginx/nginx.conf syntax is ok
+<a id="__codelineno-33-2" name="__codelineno-33-2" href="#__codelineno-33-2"></a>nginx: configuration file /etc/nginx/nginx.conf test is successful
+</code></pre></div>
+<p>Si da un error, te dice el fichero y la línea (por ejemplo, <code>in /etc/nginx/sites-enabled/balanceo.garcia.test:12</code>). Abre el fichero con el <code>sudo nano</code> del apartado 3.3, corrígelo (lo normal es un <code>;</code> o una <code>}</code> que falta), guarda, sal y vuelve a ejecutar <code>sudo nginx -t</code>. Si el error habla de <code>.crt</code> o <code>.key</code>, revisa el apartado 3.1. No sigas hasta que diga <code>successful</code>.</p>
+</li>
+<li>
+<p>Recarga Nginx para que aplique el sitio nuevo:</p>
+<div class="principal highlight"><pre><span></span><code><a id="__codelineno-34-1" name="__codelineno-34-1" href="#__codelineno-34-1"></a>sudo<span class="w"> </span>systemctl<span class="w"> </span>reload<span class="w"> </span>nginx
+</code></pre></div>
+<p>No sale nada.</p>
+</li>
+</ol>
+<h3 id="36-el-nombre-en-tu-ordenador">3.6 El nombre, en tu ordenador<a class="headerlink" href="#36-el-nombre-en-tu-ordenador" title="Permanent link">&para;</a></h3>
+<p>Añade <code>balanceo.garcia.test</code> a tu fichero <code>hosts</code>, <strong>apuntando a la <code>.10</code></strong>, que es el balanceador. La línea de la <code>.10</code> ya existe y tiene los nombres de las prácticas anteriores: <strong>no los borres</strong>, añade el nuevo al final.</p>
+<div class="tabbed-set tabbed-alternate" data-tabs="1:2"><input checked="checked" id="__tabbed_1_1" name="__tabbed_1" type="radio" /><input id="__tabbed_1_2" name="__tabbed_1" type="radio" /><div class="tabbed-labels"><label for="__tabbed_1_1">Windows</label><label for="__tabbed_1_2">Linux / macOS</label></div>
+<div class="tabbed-content">
+<div class="tabbed-block">
+<p>El fichero <code>hosts</code> es de Windows, así que se edita en tu ordenador, no en una de las pestañas con SSH.</p>
+<ol>
+<li>Pulsa <strong>Win + X</strong> y elige <strong>Terminal (Administrador)</strong> (o <strong>Windows PowerShell (Administrador)</strong>). Acepta el aviso de Windows. Se abre una ventana nueva, de tu ordenador, con permisos de administrador.</li>
+<li>
+<p>En esa ventana, abre el fichero con el Bloc de notas:</p>
+<div class="pc highlight"><pre><span></span><code><a id="__codelineno-35-1" name="__codelineno-35-1" href="#__codelineno-35-1"></a><span class="n">notepad</span> <span class="n">C</span><span class="p">:\</span><span class="n">Windows</span><span class="p">\</span><span class="n">System32</span><span class="p">\</span><span class="n">drivers</span><span class="p">\</span><span class="n">etc</span><span class="p">\</span><span class="n">hosts</span>
+</code></pre></div>
+</li>
+<li>
+<p>Busca la línea que empieza por <code>192.168.56.10</code>, pon el cursor al final y escribe cuatro espacios y <code>balanceo.garcia.test</code>. Tiene que quedar así:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-36-1" name="__codelineno-36-1" href="#__codelineno-36-1"></a>192.168.56.10    web1.garcia.test    web2.garcia.test    app.garcia.test    balanceo.garcia.test
+</code></pre></div>
+</li>
+<li>
+<p>Guarda con <strong>Ctrl+S</strong> y cierra el Bloc de notas. Si al guardar te dice que no tienes permiso, es que no lo abriste desde una terminal de administrador: vuelve al paso 1.</p>
+</li>
+<li>
+<p>Comprueba que el nombre ya va a la <code>.10</code>:</p>
+<div class="pc highlight"><pre><span></span><code><a id="__codelineno-37-1" name="__codelineno-37-1" href="#__codelineno-37-1"></a><span class="n">ping</span> <span class="n">-n</span> <span class="n">1</span> <span class="n">balanceo</span><span class="p">.</span><span class="n">garcia</span><span class="p">.</span><span class="n">test</span>
+</code></pre></div>
+<p>La primera línea tiene que decir <code>Haciendo ping a balanceo.garcia.test [192.168.56.10]</code> (o <code>Pinging balanceo.garcia.test [192.168.56.10]</code>).</p>
+</li>
+</ol>
+</div>
+<div class="tabbed-block">
+<ol>
+<li>
+<p>Abre el fichero:</p>
+<div class="pc highlight"><pre><span></span><code><a id="__codelineno-38-1" name="__codelineno-38-1" href="#__codelineno-38-1"></a>sudo<span class="w"> </span>nano<span class="w"> </span>/etc/hosts
+</code></pre></div>
+</li>
+<li>
+<p>Pulsa <strong>Ctrl+W</strong>, escribe <code>192.168.56.10</code> y <strong>Enter</strong>: el cursor se pone en esa línea.</p>
+</li>
+<li>
+<p>Pulsa <strong>Ctrl+E</strong> para ir al final de la línea y escribe cuatro espacios y <code>balanceo.garcia.test</code>. Tiene que quedar así:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-39-1" name="__codelineno-39-1" href="#__codelineno-39-1"></a>192.168.56.10    web1.garcia.test    web2.garcia.test    app.garcia.test    balanceo.garcia.test
+</code></pre></div>
+</li>
+<li>
+<p>Guarda con <strong>Ctrl+O</strong> y <strong>Enter</strong>, y sal con <strong>Ctrl+X</strong>.</p>
+</li>
+<li>
+<p>Comprueba que el nombre ya va a la <code>.10</code>:</p>
+<div class="pc highlight"><pre><span></span><code><a id="__codelineno-40-1" name="__codelineno-40-1" href="#__codelineno-40-1"></a>ping<span class="w"> </span>-c<span class="w"> </span><span class="m">1</span><span class="w"> </span>balanceo.garcia.test
+</code></pre></div>
+<p>La primera línea tiene que decir <code>PING balanceo.garcia.test (192.168.56.10)</code>.</p>
+</li>
+</ol>
+</div>
+</div>
+</div>
+<h3 id="37-probar-la-redireccion">3.7 Probar la redirección<a class="headerlink" href="#37-probar-la-redireccion" title="Permanent link">&para;</a></h3>
+<p>En la pestaña de <strong>tu ordenador</strong>, pide la página por HTTP:</p>
+<div class="tabbed-set tabbed-alternate" data-tabs="2:2"><input checked="checked" id="__tabbed_2_1" name="__tabbed_2" type="radio" /><input id="__tabbed_2_2" name="__tabbed_2" type="radio" /><div class="tabbed-labels"><label for="__tabbed_2_1">Windows (PowerShell)</label><label for="__tabbed_2_2">Linux / macOS</label></div>
+<div class="tabbed-content">
+<div class="tabbed-block">
+<div class="pc highlight"><pre><span></span><code><a id="__codelineno-41-1" name="__codelineno-41-1" href="#__codelineno-41-1"></a><span class="n">curl</span><span class="p">.</span><span class="n">exe</span> <span class="n">-I</span> <span class="n">http</span><span class="p">://</span><span class="n">balanceo</span><span class="p">.</span><span class="n">garcia</span><span class="p">.</span><span class="n">test</span>
+</code></pre></div>
+</div>
+<div class="tabbed-block">
+<div class="pc highlight"><pre><span></span><code><a id="__codelineno-42-1" name="__codelineno-42-1" href="#__codelineno-42-1"></a>curl<span class="w"> </span>-I<span class="w"> </span>http://balanceo.garcia.test
+</code></pre></div>
+</div>
+</div>
+</div>
+<p>Entre las cabeceras de la respuesta tienen que salir estas dos líneas:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-43-1" name="__codelineno-43-1" href="#__codelineno-43-1"></a>HTTP/1.1 301 Moved Permanently
+<a id="__codelineno-43-2" name="__codelineno-43-2" href="#__codelineno-43-2"></a>Location: https://balanceo.garcia.test/
+</code></pre></div>
+<p>El primer <code>server</code> del sitio ha contestado con un <code>301</code> y le dice al cliente que vuelva por <code>https://</code>. Esta prueba solo demuestra la redirección: todavía no has visto el reparto ni que el HTTPS funcione. Si sale <code>Could not resolve host</code>, revisa el fichero <code>hosts</code>. Si sale un <code>200</code> o la redirección va a otro nombre, revisa el primer <code>server</code> del sitio.</p>
+<h2 id="4-ver-el-reparto">4. Ver el reparto<a class="headerlink" href="#4-ver-el-reparto" title="Permanent link">&para;</a></h2>
+<h3 id="41-en-el-navegador">4.1 En el navegador<a class="headerlink" href="#41-en-el-navegador" title="Permanent link">&para;</a></h3>
+<ol>
+<li>
+<p>En tu ordenador, entra en <code>https://balanceo.garcia.test</code>. La primera vez, Chrome muestra un aviso a pantalla completa:</p>
+<p><img alt="Aviso de Chrome «Your connection is not private» para balanceo.garcia.test, con el código NET::ERR_CERT_AUTHORITY_INVALID y el enlace para continuar" src="../img/T2-balanceo-certificado.png" /></p>
+<p><code>NET::ERR_CERT_AUTHORITY_INVALID</code> quiere decir que el certificado no lo firma ninguna autoridad en la que el navegador confíe. Es lo que esperabas, porque lo has firmado tú. Como sabes que es tuyo, pulsa <strong>Configuración avanzada</strong> (<em>Advanced</em>) y después <strong>Acceder a <code>balanceo.garcia.test</code> (sitio no seguro)</strong> (<em>Proceed to <code>balanceo.garcia.test</code> (unsafe)</em>).</p>
+</li>
+<li>
+<p>Recarga varias veces con <strong>Ctrl+F5</strong>. La dirección no cambia, pero la página alterna entre la verde de <code>back1</code> y la naranja de <code>back2</code>:</p>
+<p><img alt="Grabación del navegador: la dirección se queda en https://balanceo.garcia.test y, al recargar, la página pasa de back1 a back2" class="solo-web" src="../img/T2-balanceo-recarga.gif" /></p>
+<p>Haz una captura de cada una, con la barra de direcciones: son la evidencia 9.</p>
+<p><img alt="La página de back1 en https://balanceo.garcia.test: fondo verde, debian-garcia-back1 y 192.168.56.11" src="../img/T2-balanceo-back1.png" /></p>
+<p><img alt="La página de back2 en https://balanceo.garcia.test: fondo naranja, debian-garcia-back2 y 192.168.56.12" src="../img/T2-balanceo-back2.png" /></p>
+</li>
+</ol>
+<div class="admonition warning">
+<p class="admonition-title">¿Siempre la misma página?</p>
+<p>Puede pasarte que el navegador muestre siempre el mismo servidor. Es porque, además de la página, pide el icono de la pestaña (<code>/favicon.ico</code>), y esa segunda petición se lleva el turno del otro servidor: página a <code>back1</code>, icono a <code>back2</code>, página a <code>back1</code>… Para ver el reparto de verdad, usa <code>curl</code>.</p>
+</div>
+<h3 id="42-con-curl">4.2 Con curl<a class="headerlink" href="#42-con-curl" title="Permanent link">&para;</a></h3>
+<p>En la pestaña de <strong>tu ordenador</strong>, haz seis peticiones seguidas y quédate con dos líneas de cada respuesta: la de estado, que empieza por <code>HTTP/</code>, y la cabecera <code>X-Upstream</code>:</p>
+<div class="tabbed-set tabbed-alternate" data-tabs="3:2"><input checked="checked" id="__tabbed_3_1" name="__tabbed_3" type="radio" /><input id="__tabbed_3_2" name="__tabbed_3" type="radio" /><div class="tabbed-labels"><label for="__tabbed_3_1">Windows (PowerShell)</label><label for="__tabbed_3_2">Linux / macOS</label></div>
+<div class="tabbed-content">
+<div class="tabbed-block">
+<div class="pc highlight"><pre><span></span><code><a id="__codelineno-44-1" name="__codelineno-44-1" href="#__codelineno-44-1"></a><span class="n">1</span><span class="p">..</span><span class="n">6</span> <span class="p">|</span> <span class="k">ForEach</span><span class="n">-Object</span> <span class="p">{</span> <span class="n">curl</span><span class="p">.</span><span class="n">exe</span> <span class="n">-skSI</span> <span class="n">https</span><span class="p">://</span><span class="n">balanceo</span><span class="p">.</span><span class="n">garcia</span><span class="p">.</span><span class="n">test</span> <span class="p">|</span> <span class="nb">Select-String</span> <span class="s1">'^(HTTP/|X-Upstream:)'</span> <span class="p">}</span>
+</code></pre></div>
+</div>
+<div class="tabbed-block">
+<div class="pc highlight"><pre><span></span><code><a id="__codelineno-45-1" name="__codelineno-45-1" href="#__codelineno-45-1"></a><span class="k">for</span><span class="w"> </span>i<span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="m">1</span><span class="w"> </span><span class="m">2</span><span class="w"> </span><span class="m">3</span><span class="w"> </span><span class="m">4</span><span class="w"> </span><span class="m">5</span><span class="w"> </span><span class="m">6</span><span class="p">;</span><span class="w"> </span><span class="k">do</span><span class="w"> </span>curl<span class="w"> </span>-skSI<span class="w"> </span>https://balanceo.garcia.test<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-iE<span class="w"> </span><span class="s1">'^(HTTP/|X-Upstream:)'</span><span class="p">;</span><span class="w"> </span><span class="k">done</span>
+</code></pre></div>
+</div>
+</div>
+</div>
+<table>
+<thead>
+<tr>
+<th>Opción</th>
+<th>Para qué</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>-s</code> y <code>-S</code></td>
+<td>Sin barra de progreso, pero con los errores si los hay</td>
+</tr>
+<tr>
+<td><code>-k</code></td>
+<td>Acepta tu certificado autofirmado. Úsalo solo en este laboratorio: no comprueba quién es el servidor</td>
+</tr>
+<tr>
+<td><code>-I</code></td>
+<td>Pide solo las cabeceras</td>
+</tr>
+</tbody>
+</table>
+<p>Salen seis parejas de líneas, una por petición. La línea de estado tiene que terminar en <code>200</code> en las seis (según tu <code>curl</code>, será <code>HTTP/1.1 200 OK</code> o <code>HTTP/2 200</code>). Las <code>X-Upstream</code> van alternando:</p>
+<table>
+<thead>
+<tr>
+<th>Petición</th>
+<th><code>X-Upstream</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1.ª</td>
+<td><code>192.168.56.11:80</code></td>
+</tr>
+<tr>
+<td>2.ª</td>
+<td><code>192.168.56.12:80</code></td>
+</tr>
+<tr>
+<td>3.ª</td>
+<td><code>192.168.56.11:80</code></td>
+</tr>
+<tr>
+<td>4.ª</td>
+<td><code>192.168.56.12:80</code></td>
+</tr>
+<tr>
+<td>5.ª</td>
+<td><code>192.168.56.11:80</code></td>
+</tr>
+<tr>
+<td>6.ª</td>
+<td><code>192.168.56.12:80</code></td>
+</tr>
+</tbody>
+</table>
+<p>Una para cada uno, por turnos. Puede empezar por cualquiera de los dos: lo que importa es que se alternan. Es el método por defecto, el <strong>reparto por turnos</strong> (<em>round robin</em>). Si todas van al mismo, comprueba que los dos servidores están encendidos y con Nginx funcionando, y que el <code>upstream</code> tiene las dos líneas <code>server</code>.</p>
+<h3 id="43-repartir-con-pesos">4.3 Repartir con pesos<a class="headerlink" href="#43-repartir-con-pesos" title="Permanent link">&para;</a></h3>
+<p>Si <code>back1</code> fuera un servidor el triple de potente que <code>back2</code>, convendría mandarle el triple de trabajo. Se hace con un <strong>peso</strong> en su línea del <code>upstream</code>.</p>
+<ol>
+<li>
+<p>En la pestaña de la <strong>principal</strong>, abre el sitio:</p>
+<div class="principal highlight"><pre><span></span><code><a id="__codelineno-46-1" name="__codelineno-46-1" href="#__codelineno-46-1"></a>sudo<span class="w"> </span>nano<span class="w"> </span>/etc/nginx/sites-available/balanceo.garcia.test
+</code></pre></div>
+</li>
+<li>
+<p>Pulsa <strong>Ctrl+W</strong>, escribe <code>56.11</code> y <strong>Enter</strong>: el cursor se pone en la línea <code>server 192.168.56.11;</code>.</p>
+</li>
+<li>Pulsa <strong>Ctrl+E</strong> para ir al final de la línea y la flecha izquierda una vez, para quedarte justo antes del <code>;</code>.</li>
+<li>
+<p>Escribe un espacio y <code>weight=3</code>. El grupo queda así:</p>
+<p><img alt="nano con el upstream backends: zone backends 64k, server 192.168.56.11 weight=3 y server 192.168.56.12" src="../img/T2-balanceo-pesos.png" /></p>
+</li>
+<li>
+<p>Guarda con <strong>Ctrl+O</strong> y <strong>Enter</strong>, y sal con <strong>Ctrl+X</strong>.</p>
+</li>
+<li>
+<p>Comprueba la configuración:</p>
+<div class="principal highlight"><pre><span></span><code><a id="__codelineno-47-1" name="__codelineno-47-1" href="#__codelineno-47-1"></a>sudo<span class="w"> </span>nginx<span class="w"> </span>-t
+</code></pre></div>
+<p>Tiene que terminar en <code>test is successful</code>. Si no, revisa que el <code>;</code> ha quedado detrás de <code>weight=3</code>.</p>
+</li>
+<li>
+<p>Recarga:</p>
+<div class="principal highlight"><pre><span></span><code><a id="__codelineno-48-1" name="__codelineno-48-1" href="#__codelineno-48-1"></a>sudo<span class="w"> </span>systemctl<span class="w"> </span>reload<span class="w"> </span>nginx
+</code></pre></div>
+</li>
+<li>
+<p>En la pestaña de <strong>tu ordenador</strong>, repite la prueba con ocho peticiones:</p>
+<div class="tabbed-set tabbed-alternate" data-tabs="4:2"><input checked="checked" id="__tabbed_4_1" name="__tabbed_4" type="radio" /><input id="__tabbed_4_2" name="__tabbed_4" type="radio" /><div class="tabbed-labels"><label for="__tabbed_4_1">Windows (PowerShell)</label><label for="__tabbed_4_2">Linux / macOS</label></div>
+<div class="tabbed-content">
+<div class="tabbed-block">
+<div class="pc highlight"><pre><span></span><code><a id="__codelineno-49-1" name="__codelineno-49-1" href="#__codelineno-49-1"></a><span class="n">1</span><span class="p">..</span><span class="n">8</span> <span class="p">|</span> <span class="k">ForEach</span><span class="n">-Object</span> <span class="p">{</span> <span class="n">curl</span><span class="p">.</span><span class="n">exe</span> <span class="n">-skSI</span> <span class="n">https</span><span class="p">://</span><span class="n">balanceo</span><span class="p">.</span><span class="n">garcia</span><span class="p">.</span><span class="n">test</span> <span class="p">|</span> <span class="nb">Select-String</span> <span class="s1">'^(HTTP/|X-Upstream:)'</span> <span class="p">}</span>
+</code></pre></div>
+</div>
+<div class="tabbed-block">
+<div class="pc highlight"><pre><span></span><code><a id="__codelineno-50-1" name="__codelineno-50-1" href="#__codelineno-50-1"></a><span class="k">for</span><span class="w"> </span>i<span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="m">1</span><span class="w"> </span><span class="m">2</span><span class="w"> </span><span class="m">3</span><span class="w"> </span><span class="m">4</span><span class="w"> </span><span class="m">5</span><span class="w"> </span><span class="m">6</span><span class="w"> </span><span class="m">7</span><span class="w"> </span><span class="m">8</span><span class="p">;</span><span class="w"> </span><span class="k">do</span><span class="w"> </span>curl<span class="w"> </span>-skSI<span class="w"> </span>https://balanceo.garcia.test<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-iE<span class="w"> </span><span class="s1">'^(HTTP/|X-Upstream:)'</span><span class="p">;</span><span class="w"> </span><span class="k">done</span>
+</code></pre></div>
+</div>
+</div>
+</div>
+<p>Las ocho terminan en <code>200</code>. En la prueba, las <code>X-Upstream</code> salieron en este orden:</p>
+<table>
+<thead>
+<tr>
+<th>Petición</th>
+<th>1.ª</th>
+<th>2.ª</th>
+<th>3.ª</th>
+<th>4.ª</th>
+<th>5.ª</th>
+<th>6.ª</th>
+<th>7.ª</th>
+<th>8.ª</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Servidor</td>
+<td><code>.11</code></td>
+<td><code>.11</code></td>
+<td><code>.12</code></td>
+<td><code>.11</code></td>
+<td><code>.11</code></td>
+<td><code>.11</code></td>
+<td><code>.12</code></td>
+<td><code>.11</code></td>
+</tr>
+</tbody>
+</table>
+<p>Seis para <code>back1</code> y dos para <code>back2</code>: de cada cuatro peticiones, tres van a <code>back1</code>. El peso fija esa <strong>proporción</strong>, no el orden. Nginx intercala las de <code>back2</code> en lugar de mandar primero tres seguidas a <code>back1</code>, y tu serie puede empezar en otro punto. Lo que tienes que comprobar es que cuentas seis y dos.</p>
+</li>
+<li>
+<p>Quita el peso antes de seguir. Abre otra vez el sitio:</p>
+<div class="principal highlight"><pre><span></span><code><a id="__codelineno-51-1" name="__codelineno-51-1" href="#__codelineno-51-1"></a>sudo<span class="w"> </span>nano<span class="w"> </span>/etc/nginx/sites-available/balanceo.garcia.test
+</code></pre></div>
+</li>
+<li>
+<p>Pulsa <strong>Ctrl+W</strong>, escribe <code>weight</code> y <strong>Enter</strong>. Pulsa <strong>Ctrl+E</strong>, la flecha izquierda una vez y borra hacia atrás <code>weight=3</code>, espacio incluido. La línea vuelve a ser <code>server 192.168.56.11;</code>.</p>
+</li>
+<li>Guarda con <strong>Ctrl+O</strong> y <strong>Enter</strong>, y sal con <strong>Ctrl+X</strong>.</li>
+<li>
+<p>Comprueba la configuración:</p>
+<div class="principal highlight"><pre><span></span><code><a id="__codelineno-52-1" name="__codelineno-52-1" href="#__codelineno-52-1"></a>sudo<span class="w"> </span>nginx<span class="w"> </span>-t
+</code></pre></div>
+<p>Tiene que terminar en <code>test is successful</code>.</p>
+</li>
+<li>
+<p>Recarga:</p>
+<div class="principal highlight"><pre><span></span><code><a id="__codelineno-53-1" name="__codelineno-53-1" href="#__codelineno-53-1"></a>sudo<span class="w"> </span>systemctl<span class="w"> </span>reload<span class="w"> </span>nginx
+</code></pre></div>
+<p>Si repites las seis peticiones del apartado 4.2, vuelven a alternar una y una.</p>
+</li>
+</ol>
+<h2 id="5-cuando-cae-un-servidor">5. Cuando cae un servidor<a class="headerlink" href="#5-cuando-cae-un-servidor" title="Permanent link">&para;</a></h2>
+<p>En este apartado vas a tirar los servidores de tres formas distintas y a mirar qué ve el cliente y qué apunta el balanceador.</p>
+<h3 id="51-nginx-parado">5.1 Nginx parado<a class="headerlink" href="#51-nginx-parado" title="Permanent link">&para;</a></h3>
+<ol>
+<li>
+<p>En la pestaña de <strong>back1</strong>, para Nginx:</p>
+<div class="back1 highlight"><pre><span></span><code><a id="__codelineno-54-1" name="__codelineno-54-1" href="#__codelineno-54-1"></a>sudo<span class="w"> </span>systemctl<span class="w"> </span>stop<span class="w"> </span>nginx
+</code></pre></div>
+<p>No sale nada. La máquina sigue encendida, pero nadie atiende el puerto 80.</p>
+</li>
+<li>
+<p>En la pestaña de <strong>tu ordenador</strong>, repite las seis peticiones del apartado 4.2:</p>
+<div class="tabbed-set tabbed-alternate" data-tabs="5:2"><input checked="checked" id="__tabbed_5_1" name="__tabbed_5" type="radio" /><input id="__tabbed_5_2" name="__tabbed_5" type="radio" /><div class="tabbed-labels"><label for="__tabbed_5_1">Windows (PowerShell)</label><label for="__tabbed_5_2">Linux / macOS</label></div>
+<div class="tabbed-content">
+<div class="tabbed-block">
+<div class="pc highlight"><pre><span></span><code><a id="__codelineno-55-1" name="__codelineno-55-1" href="#__codelineno-55-1"></a><span class="n">1</span><span class="p">..</span><span class="n">6</span> <span class="p">|</span> <span class="k">ForEach</span><span class="n">-Object</span> <span class="p">{</span> <span class="n">curl</span><span class="p">.</span><span class="n">exe</span> <span class="n">-skSI</span> <span class="n">https</span><span class="p">://</span><span class="n">balanceo</span><span class="p">.</span><span class="n">garcia</span><span class="p">.</span><span class="n">test</span> <span class="p">|</span> <span class="nb">Select-String</span> <span class="s1">'^(HTTP/|X-Upstream:)'</span> <span class="p">}</span>
+</code></pre></div>
+</div>
+<div class="tabbed-block">
+<div class="pc highlight"><pre><span></span><code><a id="__codelineno-56-1" name="__codelineno-56-1" href="#__codelineno-56-1"></a><span class="k">for</span><span class="w"> </span>i<span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="m">1</span><span class="w"> </span><span class="m">2</span><span class="w"> </span><span class="m">3</span><span class="w"> </span><span class="m">4</span><span class="w"> </span><span class="m">5</span><span class="w"> </span><span class="m">6</span><span class="p">;</span><span class="w"> </span><span class="k">do</span><span class="w"> </span>curl<span class="w"> </span>-skSI<span class="w"> </span>https://balanceo.garcia.test<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-iE<span class="w"> </span><span class="s1">'^(HTTP/|X-Upstream:)'</span><span class="p">;</span><span class="w"> </span><span class="k">done</span>
+</code></pre></div>
+</div>
+</div>
+</div>
+<p>Las seis terminan en <code>200</code>: <strong>ninguna dio error</strong>. Las <code>X-Upstream</code> salieron así:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-57-1" name="__codelineno-57-1" href="#__codelineno-57-1"></a>X-Upstream: 192.168.56.11:80, 192.168.56.12:80
+<a id="__codelineno-57-2" name="__codelineno-57-2" href="#__codelineno-57-2"></a>X-Upstream: 192.168.56.12:80
+<a id="__codelineno-57-3" name="__codelineno-57-3" href="#__codelineno-57-3"></a>X-Upstream: 192.168.56.12:80
+<a id="__codelineno-57-4" name="__codelineno-57-4" href="#__codelineno-57-4"></a>X-Upstream: 192.168.56.12:80
+<a id="__codelineno-57-5" name="__codelineno-57-5" href="#__codelineno-57-5"></a>X-Upstream: 192.168.56.12:80
+<a id="__codelineno-57-6" name="__codelineno-57-6" href="#__codelineno-57-6"></a>X-Upstream: 192.168.56.12:80
+</code></pre></div>
+<p>Todas las respondió <code>back2</code>. La primera tiene <strong>dos direcciones en una sola línea</strong>: son dos intentos de la misma petición. El balanceador lo intentó primero con <code>back1</code>, que rechazó la conexión, y la reintentó en <code>back2</code>. Después marca <code>back1</code> como caído durante 10 segundos y ya ni lo intenta. El usuario no se entera de nada. Por eso has mirado también la línea de estado: la cabecera <code>X-Upstream</code> dice adónde fue cada petición, pero solo el <code>200</code> demuestra que el cliente no vio ningún error.</p>
+</li>
+<li>
+<p>En el registro de errores del balanceador sí queda constancia. En la pestaña de la <strong>principal</strong>:</p>
+<div class="principal highlight"><pre><span></span><code><a id="__codelineno-58-1" name="__codelineno-58-1" href="#__codelineno-58-1"></a>sudo<span class="w"> </span>tail<span class="w"> </span>-n<span class="w"> </span><span class="m">1</span><span class="w"> </span>/var/log/nginx/balanceo.error.log
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-59-1" name="__codelineno-59-1" href="#__codelineno-59-1"></a>2026/11/15 19:47:34 [error] 1425#1425: *189 connect() failed (111: Connection refused) while connecting to upstream, client: 192.168.56.1, server: balanceo.garcia.test, request: "HEAD / HTTP/1.1", upstream: "http://192.168.56.11:80/", host: "balanceo.garcia.test"
+</code></pre></div>
+<p><code>Connection refused</code>: la máquina <code>.11</code> contestó, pero para decir que en el puerto 80 no hay nadie. La fecha, la hora y los números serán otros en tu registro. <code>HEAD</code> es el tipo de petición que hace <code>curl -I</code>.</p>
+</li>
+<li>
+<p>Vuelve a arrancar Nginx en <strong>back1</strong>:</p>
+<div class="back1 highlight"><pre><span></span><code><a id="__codelineno-60-1" name="__codelineno-60-1" href="#__codelineno-60-1"></a>sudo<span class="w"> </span>systemctl<span class="w"> </span>start<span class="w"> </span>nginx
+</code></pre></div>
+</li>
+<li>
+<p>Repite las seis peticiones en <strong>tu ordenador</strong>. En la prueba salieron <code>.12</code>, <code>.12</code>, <code>.11</code>, <code>.12</code>, <code>.11</code>, <code>.12</code>: no tienen por qué alternar desde la primera. Lo que tienes que ver es que <code>back1</code> (<code>.11</code>) vuelve a aparecer y que los dos vuelven a turnarse. Si todavía no sale ninguna <code>.11</code>, espera unos segundos y repítelas.</p>
+</li>
+</ol>
+<h3 id="52-maquina-apagada">5.2 Máquina apagada<a class="headerlink" href="#52-maquina-apagada" title="Permanent link">&para;</a></h3>
+<ol>
+<li>
+<p>En la pestaña de <strong>back2</strong>, apaga la máquina entera:</p>
+<div class="back2 highlight"><pre><span></span><code><a id="__codelineno-61-1" name="__codelineno-61-1" href="#__codelineno-61-1"></a>sudo<span class="w"> </span>poweroff
+</code></pre></div>
+<p>La sesión se corta y la pestaña vuelve a tu ordenador.</p>
+</li>
+<li>
+<p>En <strong>tu ordenador</strong>, haz cuatro peticiones y mide cuánto tarda cada una. Esta vez se pide la página entera, sin <code>-I</code>, y se tira lo recibido: solo interesan el código y el tiempo:</p>
+<div class="tabbed-set tabbed-alternate" data-tabs="6:2"><input checked="checked" id="__tabbed_6_1" name="__tabbed_6" type="radio" /><input id="__tabbed_6_2" name="__tabbed_6" type="radio" /><div class="tabbed-labels"><label for="__tabbed_6_1">Windows (PowerShell)</label><label for="__tabbed_6_2">Linux / macOS</label></div>
+<div class="tabbed-content">
+<div class="tabbed-block">
+<div class="pc highlight"><pre><span></span><code><a id="__codelineno-62-1" name="__codelineno-62-1" href="#__codelineno-62-1"></a><span class="n">1</span><span class="p">..</span><span class="n">4</span> <span class="p">|</span> <span class="k">ForEach</span><span class="n">-Object</span> <span class="p">{</span> <span class="n">curl</span><span class="p">.</span><span class="n">exe</span> <span class="n">-sSk</span> <span class="n">-o</span> <span class="n">NUL</span> <span class="n">-w</span> <span class="s2">"%{http_code} %{time_total}s\n"</span> <span class="n">https</span><span class="p">://</span><span class="n">balanceo</span><span class="p">.</span><span class="n">garcia</span><span class="p">.</span><span class="n">test</span> <span class="p">}</span>
+</code></pre></div>
+</div>
+<div class="tabbed-block">
+<div class="pc highlight"><pre><span></span><code><a id="__codelineno-63-1" name="__codelineno-63-1" href="#__codelineno-63-1"></a><span class="k">for</span><span class="w"> </span>i<span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="m">1</span><span class="w"> </span><span class="m">2</span><span class="w"> </span><span class="m">3</span><span class="w"> </span><span class="m">4</span><span class="p">;</span><span class="w"> </span><span class="k">do</span><span class="w"> </span>curl<span class="w"> </span>-sSk<span class="w"> </span>-o<span class="w"> </span>/dev/null<span class="w"> </span>-w<span class="w"> </span><span class="s2">"%{http_code} %{time_total}s\n"</span><span class="w"> </span>https://balanceo.garcia.test<span class="p">;</span><span class="w"> </span><span class="k">done</span>
+</code></pre></div>
+</div>
+</div>
+</div>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-64-1" name="__codelineno-64-1" href="#__codelineno-64-1"></a>200 0.019438s
+<a id="__codelineno-64-2" name="__codelineno-64-2" href="#__codelineno-64-2"></a>200 2.020795s
+<a id="__codelineno-64-3" name="__codelineno-64-3" href="#__codelineno-64-3"></a>200 0.013177s
+<a id="__codelineno-64-4" name="__codelineno-64-4" href="#__codelineno-64-4"></a>200 0.013359s
+</code></pre></div>
+<p>Todas responden <code>200</code>, pero una tarda unos 2 segundos. Es la que le toca a <code>back2</code>: con la máquina apagada nadie rechaza la conexión, y el balanceador espera a que pase el <code>proxy_connect_timeout</code> antes de probar con <code>back1</code>. Las siguientes ya son inmediatas, porque <code>back2</code> ha quedado marcado como caído.</p>
+<p>La lenta no tiene por qué ser la primera: depende de a quién le tocara el turno. En otra prueba fue también la segunda, con 2,247789 s. Que pase un poco de los 2 segundos es normal: <code>proxy_connect_timeout</code> limita <strong>cada intento de conexión</strong> con un servidor, no el tiempo total que mide <code>curl</code>, que incluye además el segundo intento, el de <code>back1</code>, y la respuesta.</p>
+</li>
+</ol>
+<div class="admonition question">
+<p class="admonition-title">Pruébalo</p>
+<p>Comenta la línea <code>proxy_connect_timeout</code> y repite la medida.</p>
+<ol>
+<li>
+<p>En la pestaña de la <strong>principal</strong>, abre el sitio:</p>
+<div class="principal highlight"><pre><span></span><code><a id="__codelineno-65-1" name="__codelineno-65-1" href="#__codelineno-65-1"></a>sudo<span class="w"> </span>nano<span class="w"> </span>/etc/nginx/sites-available/balanceo.garcia.test
+</code></pre></div>
+</li>
+<li>
+<p>Pulsa <strong>Ctrl+W</strong>, escribe <code>proxy_connect</code> y <strong>Enter</strong>.</p>
+</li>
+<li>
+<p>Pulsa <strong>Ctrl+A</strong> para ir al principio de la línea y escribe <code>#</code>. Un <code>#</code> en la primera columna convierte toda la línea en un comentario, aunque la directiva tenga espacios delante. La línea siguiente, <code>add_header X-Upstream</code>, no se toca: tiene que seguir activa.</p>
+<p><img alt="nano con el bloque location: la línea proxy_connect_timeout 2s empieza por # y la de add_header X-Upstream sigue sin comentar" src="../img/T2-balanceo-timeout-comentado.png" /></p>
+</li>
+<li>
+<p>Guarda con <strong>Ctrl+O</strong> y <strong>Enter</strong>, y sal con <strong>Ctrl+X</strong>.</p>
+</li>
+<li>
+<p>Comprueba y recarga, cada comando por separado:</p>
+<div class="principal highlight"><pre><span></span><code><a id="__codelineno-66-1" name="__codelineno-66-1" href="#__codelineno-66-1"></a>sudo<span class="w"> </span>nginx<span class="w"> </span>-t
+</code></pre></div>
+<div class="principal highlight"><pre><span></span><code><a id="__codelineno-67-1" name="__codelineno-67-1" href="#__codelineno-67-1"></a>sudo<span class="w"> </span>systemctl<span class="w"> </span>reload<span class="w"> </span>nginx
+</code></pre></div>
+</li>
+<li>
+<p>Espera unos 10 segundos, para que el balanceador vuelva a intentarlo con <code>back2</code>, y repite las cuatro peticiones con tiempo en <strong>tu ordenador</strong>.</p>
+</li>
+</ol>
+<p>En la prueba salieron cuatro <code>200</code> y la segunda tardó 3,096204 s, frente a los 2,247789 s con la línea activa. No llega ni de lejos a 60 segundos: los 60 son un <strong>máximo</strong>, no una espera obligatoria. Si el sistema descubre antes que no hay nadie en esa IP, el intento falla antes. Como <code>back2</code> está en tu misma red, tu principal pregunta quién tiene la <code>.12</code> y, al no contestar nadie, deja de intentarlo en unos segundos. El tiempo encaja con eso, pero <code>curl</code> no te dice la causa. Una espera cercana a los 60 segundos se vería, por ejemplo, con un servidor lejano detrás de un cortafuegos que descarta los paquetes sin contestar.</p>
+<p>Al terminar, deja la línea como estaba: ábrela con el mismo <code>sudo nano</code>, busca <code>proxy_connect</code> con <strong>Ctrl+W</strong>, pulsa <strong>Ctrl+A</strong> y borra el <code>#</code> con la tecla <strong>Supr</strong>. Guarda, sal, y repite <code>sudo nginx -t</code> y <code>sudo systemctl reload nginx</code>.</p>
+</div>
+<h3 id="53-sin-nadie-detras">5.3 Sin nadie detrás<a class="headerlink" href="#53-sin-nadie-detras" title="Permanent link">&para;</a></h3>
+<p>Ahora dejas el balanceador sin ningún servidor que funcione: <code>back2</code> sigue apagada y paras Nginx en <code>back1</code>.</p>
+<ol>
+<li>Espera unos 10 segundos desde la última prueba, para que el balanceador vuelva a darle una oportunidad a <code>back2</code>.</li>
+<li>
+<p>En la pestaña de <strong>back1</strong>, para Nginx:</p>
+<div class="back1 highlight"><pre><span></span><code><a id="__codelineno-68-1" name="__codelineno-68-1" href="#__codelineno-68-1"></a>sudo<span class="w"> </span>systemctl<span class="w"> </span>stop<span class="w"> </span>nginx
+</code></pre></div>
+</li>
+<li>
+<p>En <strong>tu ordenador</strong>, repite las cuatro peticiones con tiempo:</p>
+<div class="tabbed-set tabbed-alternate" data-tabs="7:2"><input checked="checked" id="__tabbed_7_1" name="__tabbed_7" type="radio" /><input id="__tabbed_7_2" name="__tabbed_7" type="radio" /><div class="tabbed-labels"><label for="__tabbed_7_1">Windows (PowerShell)</label><label for="__tabbed_7_2">Linux / macOS</label></div>
+<div class="tabbed-content">
+<div class="tabbed-block">
+<div class="pc highlight"><pre><span></span><code><a id="__codelineno-69-1" name="__codelineno-69-1" href="#__codelineno-69-1"></a><span class="n">1</span><span class="p">..</span><span class="n">4</span> <span class="p">|</span> <span class="k">ForEach</span><span class="n">-Object</span> <span class="p">{</span> <span class="n">curl</span><span class="p">.</span><span class="n">exe</span> <span class="n">-sSk</span> <span class="n">-o</span> <span class="n">NUL</span> <span class="n">-w</span> <span class="s2">"%{http_code} %{time_total}s\n"</span> <span class="n">https</span><span class="p">://</span><span class="n">balanceo</span><span class="p">.</span><span class="n">garcia</span><span class="p">.</span><span class="n">test</span> <span class="p">}</span>
+</code></pre></div>
+</div>
+<div class="tabbed-block">
+<div class="pc highlight"><pre><span></span><code><a id="__codelineno-70-1" name="__codelineno-70-1" href="#__codelineno-70-1"></a><span class="k">for</span><span class="w"> </span>i<span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="m">1</span><span class="w"> </span><span class="m">2</span><span class="w"> </span><span class="m">3</span><span class="w"> </span><span class="m">4</span><span class="p">;</span><span class="w"> </span><span class="k">do</span><span class="w"> </span>curl<span class="w"> </span>-sSk<span class="w"> </span>-o<span class="w"> </span>/dev/null<span class="w"> </span>-w<span class="w"> </span><span class="s2">"%{http_code} %{time_total}s\n"</span><span class="w"> </span>https://balanceo.garcia.test<span class="p">;</span><span class="w"> </span><span class="k">done</span>
+</code></pre></div>
+</div>
+</div>
+</div>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-71-1" name="__codelineno-71-1" href="#__codelineno-71-1"></a>504 2.022434s
+<a id="__codelineno-71-2" name="__codelineno-71-2" href="#__codelineno-71-2"></a>502 0.011853s
+<a id="__codelineno-71-3" name="__codelineno-71-3" href="#__codelineno-71-3"></a>502 0.011313s
+<a id="__codelineno-71-4" name="__codelineno-71-4" href="#__codelineno-71-4"></a>502 0.012092s
+</code></pre></div>
+<p>La primera da <strong><code>504 Gateway Time-out</code></strong> a los 2 segundos (en otra prueba, a los 2,115909 s): el balanceador lo intentó con los dos, y el último intento, el de <code>back2</code>, agotó el plazo. Las siguientes dan <strong><code>502 Bad Gateway</code></strong> al instante, porque ya los tiene a los dos marcados como caídos y ni siquiera lo intenta. El código depende del último intento y de cómo estaba el grupo en ese momento: no esperes siempre la misma secuencia.</p>
+</li>
+<li>
+<p>Mira el registro de errores. En la pestaña de la <strong>principal</strong>:</p>
+<div class="principal highlight"><pre><span></span><code><a id="__codelineno-72-1" name="__codelineno-72-1" href="#__codelineno-72-1"></a>sudo<span class="w"> </span>tail<span class="w"> </span>-n<span class="w"> </span><span class="m">5</span><span class="w"> </span>/var/log/nginx/balanceo.error.log
+</code></pre></div>
+<p>Salen cinco líneas para cuatro peticiones. Cada línea empieza por la fecha y la hora, y lleva un número con asterisco, por ejemplo <code>*94</code>. Dos de ellas, como ejemplo, son así:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-73-1" name="__codelineno-73-1" href="#__codelineno-73-1"></a>2026/11/15 19:49:01 [error] 1550#1550: *232 upstream timed out (110: Connection timed out) while connecting to upstream, client: 192.168.56.1, server: balanceo.garcia.test, request: "GET / HTTP/1.1", upstream: "http://192.168.56.12:80/", host: "balanceo.garcia.test"
+<a id="__codelineno-73-2" name="__codelineno-73-2" href="#__codelineno-73-2"></a>2026/11/15 19:49:01 [error] 1551#1551: *235 no live upstreams while connecting to upstream, client: 192.168.56.1, server: balanceo.garcia.test, request: "GET / HTTP/1.1", upstream: "http://backends/", host: "balanceo.garcia.test"
+</code></pre></div>
+<p>En la prueba, las cinco se repartían así:</p>
+<table>
+<thead>
+<tr>
+<th>Línea</th>
+<th>Número</th>
+<th>Mensaje</th>
+<th><code>upstream:</code></th>
+<th>Petición</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1.ª</td>
+<td><code>*94</code></td>
+<td><code>connect() failed (111: Connection refused)</code></td>
+<td><code>.11</code></td>
+<td>La 1.ª, primer intento: Nginx parado en <code>back1</code></td>
+</tr>
+<tr>
+<td>2.ª</td>
+<td><code>*94</code></td>
+<td><code>upstream timed out (110: Connection timed out)</code></td>
+<td><code>.12</code></td>
+<td>La 1.ª, segundo intento: <code>back2</code> apagada. Es el <code>504</code></td>
+</tr>
+<tr>
+<td>3.ª</td>
+<td><code>*97</code></td>
+<td><code>no live upstreams</code></td>
+<td><code>backends</code></td>
+<td>La 2.ª: <code>502</code> sin intentarlo</td>
+</tr>
+<tr>
+<td>4.ª</td>
+<td><code>*98</code></td>
+<td><code>no live upstreams</code></td>
+<td><code>backends</code></td>
+<td>La 3.ª: <code>502</code> sin intentarlo</td>
+</tr>
+<tr>
+<td>5.ª</td>
+<td><code>*99</code></td>
+<td><code>no live upstreams</code></td>
+<td><code>backends</code></td>
+<td>La 4.ª: <code>502</code> sin intentarlo</td>
+</tr>
+</tbody>
+</table>
+<p>La primera petición deja <strong>dos líneas</strong> porque hizo dos intentos, uno con cada servidor; las otras tres, una cada una. Por eso cuatro peticiones dejan cinco líneas. El número con asterisco identifica la <strong>conexión</strong>, no la petición: las dos líneas de la primera comparten el <code>*94</code>, y en otras situaciones una misma conexión puede llevar varias peticiones. Tus números y horas serán otros, y el orden de los dos primeros mensajes puede cambiar según a quién le tocara el turno. Si no ves los tres tipos de mensaje, amplía con <code>sudo tail -n 10</code>.</p>
+</li>
+<li>
+<p>Vuelve a arrancar Nginx en <strong>back1</strong>:</p>
+<div class="back1 highlight"><pre><span></span><code><a id="__codelineno-74-1" name="__codelineno-74-1" href="#__codelineno-74-1"></a>sudo<span class="w"> </span>systemctl<span class="w"> </span>start<span class="w"> </span>nginx
+</code></pre></div>
+</li>
+<li>
+<p>En VirtualBox, arranca <code>debian-garcia-back2</code> y espera a que termine de arrancar.</p>
+</li>
+<li>
+<p>En la pestaña que era de <code>back2</code>, vuelve a conectarte:</p>
+<div class="pc highlight"><pre><span></span><code><a id="__codelineno-75-1" name="__codelineno-75-1" href="#__codelineno-75-1"></a><span class="n">ssh</span> <span class="n">alumno</span><span class="nv">@192</span><span class="p">.</span><span class="n">168</span><span class="p">.</span><span class="n">56</span><span class="p">.</span><span class="n">12</span>
+</code></pre></div>
+<p>El <em>prompt</em> tiene que ser <code>alumno@debian-garcia-back2:~$</code>.</p>
+</li>
+<li>
+<p>En <strong>tu ordenador</strong>, repite las seis peticiones del apartado 4.2: las seis tienen que terminar en <code>200</code> y los dos servidores tienen que volver a turnarse.</p>
+</li>
+</ol>
+<h2 id="6-comprobar-y-hacer-las-instantaneas">6. Comprobar y hacer las instantáneas<a class="headerlink" href="#6-comprobar-y-hacer-las-instantaneas" title="Permanent link">&para;</a></h2>
+<h3 id="61-nadie-entra-directamente-en-back1-ni-en-back2">6.1 Nadie entra directamente en back1 ni en back2<a class="headerlink" href="#61-nadie-entra-directamente-en-back1-ni-en-back2" title="Permanent link">&para;</a></h3>
+<p><code>back2</code> es una copia de <code>back1</code>, así que tiene también la regla de la práctica 2.4 que solo atiende las peticiones que llegan desde la <code>.10</code>. Antes de apagar, compruébalo desde la pestaña de <strong>tu ordenador</strong>, un servidor cada vez.</p>
+<ol>
+<li>
+<p>Pide la página directamente a <code>back1</code>:</p>
+<div class="tabbed-set tabbed-alternate" data-tabs="8:2"><input checked="checked" id="__tabbed_8_1" name="__tabbed_8" type="radio" /><input id="__tabbed_8_2" name="__tabbed_8" type="radio" /><div class="tabbed-labels"><label for="__tabbed_8_1">Windows (PowerShell)</label><label for="__tabbed_8_2">Linux / macOS</label></div>
+<div class="tabbed-content">
+<div class="tabbed-block">
+<div class="pc highlight"><pre><span></span><code><a id="__codelineno-76-1" name="__codelineno-76-1" href="#__codelineno-76-1"></a><span class="n">curl</span><span class="p">.</span><span class="n">exe</span> <span class="n">-s</span> <span class="n">-o</span> <span class="n">NUL</span> <span class="n">-w</span> <span class="s2">"%{http_code}\n"</span> <span class="n">http</span><span class="p">://</span><span class="n">192</span><span class="p">.</span><span class="n">168</span><span class="p">.</span><span class="n">56</span><span class="p">.</span><span class="n">11</span>
+</code></pre></div>
+</div>
+<div class="tabbed-block">
+<div class="pc highlight"><pre><span></span><code><a id="__codelineno-77-1" name="__codelineno-77-1" href="#__codelineno-77-1"></a>curl<span class="w"> </span>-s<span class="w"> </span>-o<span class="w"> </span>/dev/null<span class="w"> </span>-w<span class="w"> </span><span class="s2">"%{http_code}\n"</span><span class="w"> </span>http://192.168.56.11
+</code></pre></div>
+</div>
+</div>
+</div>
+<p>Tiene que salir <code>403</code>: <code>back1</code> rechaza la petición porque no viene del balanceador.</p>
+</li>
+<li>
+<p>Pide la página directamente a <code>back2</code>:</p>
+<div class="tabbed-set tabbed-alternate" data-tabs="9:2"><input checked="checked" id="__tabbed_9_1" name="__tabbed_9" type="radio" /><input id="__tabbed_9_2" name="__tabbed_9" type="radio" /><div class="tabbed-labels"><label for="__tabbed_9_1">Windows (PowerShell)</label><label for="__tabbed_9_2">Linux / macOS</label></div>
+<div class="tabbed-content">
+<div class="tabbed-block">
+<div class="pc highlight"><pre><span></span><code><a id="__codelineno-78-1" name="__codelineno-78-1" href="#__codelineno-78-1"></a><span class="n">curl</span><span class="p">.</span><span class="n">exe</span> <span class="n">-s</span> <span class="n">-o</span> <span class="n">NUL</span> <span class="n">-w</span> <span class="s2">"%{http_code}\n"</span> <span class="n">http</span><span class="p">://</span><span class="n">192</span><span class="p">.</span><span class="n">168</span><span class="p">.</span><span class="n">56</span><span class="p">.</span><span class="n">12</span>
+</code></pre></div>
+</div>
+<div class="tabbed-block">
+<div class="pc highlight"><pre><span></span><code><a id="__codelineno-79-1" name="__codelineno-79-1" href="#__codelineno-79-1"></a>curl<span class="w"> </span>-s<span class="w"> </span>-o<span class="w"> </span>/dev/null<span class="w"> </span>-w<span class="w"> </span><span class="s2">"%{http_code}\n"</span><span class="w"> </span>http://192.168.56.12
+</code></pre></div>
+</div>
+</div>
+</div>
+<p>También tiene que salir <code>403</code>.</p>
+</li>
+<li>
+<p>Pide la página a través del balanceador:</p>
+<div class="tabbed-set tabbed-alternate" data-tabs="10:2"><input checked="checked" id="__tabbed_10_1" name="__tabbed_10" type="radio" /><input id="__tabbed_10_2" name="__tabbed_10" type="radio" /><div class="tabbed-labels"><label for="__tabbed_10_1">Windows (PowerShell)</label><label for="__tabbed_10_2">Linux / macOS</label></div>
+<div class="tabbed-content">
+<div class="tabbed-block">
+<div class="pc highlight"><pre><span></span><code><a id="__codelineno-80-1" name="__codelineno-80-1" href="#__codelineno-80-1"></a><span class="n">curl</span><span class="p">.</span><span class="n">exe</span> <span class="n">-sk</span> <span class="n">-o</span> <span class="n">NUL</span> <span class="n">-w</span> <span class="s2">"%{http_code}\n"</span> <span class="n">https</span><span class="p">://</span><span class="n">balanceo</span><span class="p">.</span><span class="n">garcia</span><span class="p">.</span><span class="n">test</span>
+</code></pre></div>
+</div>
+<div class="tabbed-block">
+<div class="pc highlight"><pre><span></span><code><a id="__codelineno-81-1" name="__codelineno-81-1" href="#__codelineno-81-1"></a>curl<span class="w"> </span>-sk<span class="w"> </span>-o<span class="w"> </span>/dev/null<span class="w"> </span>-w<span class="w"> </span><span class="s2">"%{http_code}\n"</span><span class="w"> </span>https://balanceo.garcia.test
+</code></pre></div>
+</div>
+</div>
+</div>
+<p>Tiene que salir <code>200</code>. Si una de las directas da <code>200</code>, ese servidor no tiene la regla de la práctica 2.4 (apartado 7.3): revísala en su fichero <code>/etc/nginx/sites-available/default</code>. Si sale <code>000</code>, ese servidor está apagado o no tiene la IP que toca.</p>
+</li>
+</ol>
+<h3 id="62-las-instantaneas">6.2 Las instantáneas<a class="headerlink" href="#62-las-instantaneas" title="Permanent link">&para;</a></h3>
+<p>Apaga las tres máquinas, cada una desde su pestaña: primero los dos servidores y al final la principal.</p>
+<ol>
+<li>
+<p>En la pestaña de <strong>back2</strong> (<code>alumno@debian-garcia-back2:~$</code>):</p>
+<div class="back2 highlight"><pre><span></span><code><a id="__codelineno-82-1" name="__codelineno-82-1" href="#__codelineno-82-1"></a>sudo<span class="w"> </span>poweroff
+</code></pre></div>
+<p>La sesión se corta y la pestaña vuelve a tu ordenador.</p>
+</li>
+<li>
+<p>En la pestaña de <strong>back1</strong> (<code>alumno@debian-garcia-back1:~$</code>):</p>
+<div class="back1 highlight"><pre><span></span><code><a id="__codelineno-83-1" name="__codelineno-83-1" href="#__codelineno-83-1"></a>sudo<span class="w"> </span>poweroff
+</code></pre></div>
+</li>
+<li>
+<p>En la pestaña de la <strong>principal</strong> (<code>alumno@debian-garcia:~$</code>):</p>
+<div class="principal highlight"><pre><span></span><code><a id="__codelineno-84-1" name="__codelineno-84-1" href="#__codelineno-84-1"></a>sudo<span class="w"> </span>poweroff
+</code></pre></div>
+</li>
+<li>
+<p>En VirtualBox, espera a que las tres digan <strong>Powered Off</strong>.</p>
+</li>
+<li>
+<p>Selecciona la principal, abre <strong>Snapshots</strong>, pulsa <strong>Take</strong> y llama a la instantánea <code>p2.5-balanceo</code>. Pulsa <strong>OK</strong>.</p>
+<p><img alt="Árbol de instantáneas de la principal: base-limpia, p2.1-nginx, p2.2-https, p2.3-auth, p2.4-proxy y p2.5-balanceo" src="../img/T2-balanceo-instantaneas-principal.png" /></p>
+</li>
+<li>
+<p>Selecciona <code>debian-garcia-back2</code> y haz lo mismo, con el nombre <code>back2-listo</code>:</p>
+<p><img alt="Diálogo Take Snapshot of Virtual Machine de back2 con el nombre back2-listo" src="../img/T2-balanceo-instantaneas-back2.png" /></p>
+</li>
+</ol>
+<p><code>back1</code> no necesita una instantánea nueva: no le has cambiado nada y sigue teniendo <code>back1-listo</code>. En su árbol verás también la que VirtualBox creó al clonarla para <code>back2</code>. Debajo de la última instantánea de cada máquina aparece <strong>Current State</strong>; si pone <strong>Current State (changed)</strong>, solo quiere decir que algo ha cambiado desde la última instantánea, y es normal en cuanto vuelves a encender la máquina.</p>
+<hr />
+<h2 id="cuestiones-finales">Cuestiones finales<a class="headerlink" href="#cuestiones-finales" title="Permanent link">&para;</a></h2>
+<div class="admonition question">
+<p class="admonition-title">Cuestión 1</p>
+<p>Además del reparto por turnos, Nginx tiene <code>least_conn</code>, <code>ip_hash</code> y <code>random</code>. Explica cómo reparte cada uno y pon un caso en el que convenga cada uno.</p>
+</div>
+<div class="admonition question">
+<p class="admonition-title">Cuestión 2</p>
+<p>Una tienda online guarda el carrito en la memoria del servidor que atiende al usuario. Con reparto por turnos, ¿qué le pasaría al carrito? ¿Qué método de la cuestión anterior lo evita, y qué problema tiene?</p>
+</div>
+<div class="admonition question">
+<p class="admonition-title">Cuestión 3</p>
+<p>Quieres añadir un tercer servidor de detrás, <code>back3</code>. Enumera todo lo que tendrías que hacer, en las máquinas y en la configuración.</p>
+</div>
+<div class="admonition question">
+<p class="admonition-title">Cuestión 4</p>
+<p>El certificado solo está en el balanceador y el tráfico hacia <code>back1</code> y <code>back2</code> va por HTTP. ¿Por qué es aceptable aquí? ¿En qué caso no lo sería?</p>
+</div>
+<div class="admonition question">
+<p class="admonition-title">Cuestión 5</p>
+<p>¿Qué diferencia has visto entre parar Nginx en un servidor y apagar la máquina? ¿Por qué la primera petición tarda más en el segundo caso? Explica también la diferencia entre el <code>504</code> y el <code>502</code> que viste al dejar el balanceador sin servidores.</p>
+</div>
+<h2 id="entrega">Entrega<a class="headerlink" href="#entrega" title="Permanent link">&para;</a></h2>
+<p>Esta práctica cuenta como un <strong>ejercicio</strong>: se califica solo con el <strong>documento de evidencias</strong>. No hay demostración en clase.</p>
+<h3 id="documento-de-evidencias">Documento de evidencias<a class="headerlink" href="#documento-de-evidencias" title="Permanent link">&para;</a></h3>
+<p>Un <strong>PDF</strong> llamado <code>P2.5-Apellido-Nombre.pdf</code> con portada, las evidencias (en texto, con comando y <em>prompt</em>) y las respuestas a las cuestiones.</p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Qué hay que demostrar</th>
+<th>Dónde</th>
+<th>Comando cuya salida se pega</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><code>back2</code> tiene su propio nombre, IP y huella</td>
+<td><code>back2</code></td>
+<td><code>hostnamectl</code>, <code>ip -br a</code> y <code>ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub</code> (los avisos <code>Failed to query … Access denied</code> de <code>hostnamectl</code> sin <code>sudo</code> son normales)</td>
+</tr>
+<tr>
+<td>2</td>
+<td>La configuración del balanceador</td>
+<td>Principal</td>
+<td><code>cat /etc/nginx/sites-available/balanceo.tuapellido.test</code></td>
+</tr>
+<tr>
+<td>3</td>
+<td>La configuración es correcta</td>
+<td>Principal</td>
+<td><code>sudo nginx -t</code></td>
+</tr>
+<tr>
+<td>4</td>
+<td>HTTP redirige a HTTPS</td>
+<td>Tu ordenador</td>
+<td><code>curl.exe -I http://balanceo.tuapellido.test</code></td>
+</tr>
+<tr>
+<td>5</td>
+<td>El reparto por turnos</td>
+<td>Tu ordenador</td>
+<td>Las seis peticiones del apartado 4</td>
+</tr>
+<tr>
+<td>6</td>
+<td>El reparto con pesos</td>
+<td>Tu ordenador</td>
+<td>Las ocho peticiones con <code>weight=3</code></td>
+</tr>
+<tr>
+<td>7</td>
+<td>La caída de un servidor sin errores</td>
+<td>Tu ordenador y principal</td>
+<td>Las seis peticiones con Nginx parado en <code>back1</code>, y las últimas líneas de <code>balanceo.error.log</code></td>
+</tr>
+<tr>
+<td>8</td>
+<td>El <code>504</code> y el <code>502</code> cuando caen los dos</td>
+<td>Tu ordenador y principal</td>
+<td>Las peticiones del apartado 5 y la línea <code>no live upstreams</code> de <code>balanceo.error.log</code></td>
+</tr>
+<tr>
+<td>9</td>
+<td>Las dos páginas en el navegador</td>
+<td>Tu ordenador</td>
+<td><strong>Captura</strong> de cada una, con la barra de direcciones</td>
+</tr>
+</tbody>
+</table>
+<p>Cada evidencia, con <strong>una frase tuya</strong> explicando qué demuestra.</p>
+<h3 id="criterios-de-evaluacion">Criterios de evaluación<a class="headerlink" href="#criterios-de-evaluacion" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Criterio</th>
+<th>Peso</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Las nueve evidencias están completas, en texto (salvo las capturas), y muestran el resultado que se pide</td>
+<td>50 %</td>
+</tr>
+<tr>
+<td>Cada evidencia lleva una frase tuya que explica qué demuestra</td>
+<td>20 %</td>
+</tr>
+<tr>
+<td>Las cinco cuestiones están respondidas, las respuestas son correctas y están explicadas con tus palabras, apoyándote en lo que has hecho en la práctica</td>
+<td>30 %</td>
+</tr>
+</tbody>
+</table>
+<p>Si en el documento aparecen una máquina o unos dominios que no son los tuyos (el <em>hostname</em>, el apellido de los dominios), esa evidencia cuenta como no superada.</p>
+<h3 id="antes-de-entregar-comprueba-que">Antes de entregar, comprueba que…<a class="headerlink" href="#antes-de-entregar-comprueba-que" title="Permanent link">&para;</a></h3>
+<ul>
+<li>☐ <code>back2</code> se llama <code>debian-tuapellido-back2</code>, tiene la IP <code>.12</code>, 512 MB y su propia huella SSH.</li>
+<li>☐ <code>https://balanceo.tuapellido.test</code> alterna entre las dos páginas, y <code>http://</code> redirige.</li>
+<li>☐ Si paras Nginx en uno de los dos, el otro atiende todas las peticiones sin errores.</li>
+<li>☐ <code>back1</code> y <code>back2</code> siguen sin aceptar conexiones directas desde tu ordenador.</li>
+<li>☐ Existen las instantáneas <code>p2.5-balanceo</code> y <code>back2-listo</code>.</li>
+<li>☐ El archivo se llama <code>P2.5-Apellido-Nombre.pdf</code>.</li>
+</ul>
+<h2 id="referencias">Referencias<a class="headerlink" href="#referencias" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="https://docs.nginx.com/nginx/admin-guide/load-balancer/http-load-balancer/">Documentación de Nginx: balanceo de carga HTTP</a></li>
+<li><a href="https://nginx.org/en/docs/http/ngx_http_upstream_module.html">Módulo <code>ngx_http_upstream_module</code></a></li>
+<li><a href="https://www.cloudflare.com/es-es/learning/performance/what-is-load-balancing/">Cloudflare: ¿qué es el balanceo de carga?</a></li>
+</ul>
+
+
+
+
+
+
+
+  
+  
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+  <script>var tabs=__md_get("__tabs");if(Array.isArray(tabs))e:for(var set of document.querySelectorAll(".tabbed-set")){var labels=set.querySelector(".tabbed-labels");for(var tab of tabs)for(var label of labels.getElementsByTagName("label"))if(label.innerText.trim()===tab){var input=document.getElementById(label.htmlFor);input.checked=!0;continue e}}</script>
+
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Volver al principio
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Pie" >
+        
+          
+          <a href="../T2-practica-proxy/" class="md-footer__link md-footer__link--prev" aria-label="Anterior: Práctica 2.4 - Proxy inverso">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Anterior
+              </span>
+              <div class="md-ellipsis">
+                Práctica 2.4 - Proxy inverso
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../T3-servidores-aplicaciones/" class="md-footer__link md-footer__link--next" aria-label="Siguiente: Servidores de aplicaciones">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Siguiente
+              </span>
+              <div class="md-ellipsis">
+                Servidores de aplicaciones
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      Dustin Randel de Lara García, Sant Josep Obrer. Material docente del módulo 0614. Contiene obras derivadas de terceros; ver la página de Créditos.
+
+    </div>
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.top", "navigation.footer", "navigation.indexes", "toc.follow", "search.highlight", "search.suggest", "content.code.copy", "content.code.annotate", "content.tabs.link"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copiado al portapapeles", "clipboard.copy": "Copiar al portapapeles", "search.result.more.one": "1 m\u00e1s en esta p\u00e1gina", "search.result.more.other": "# m\u00e1s en esta p\u00e1gina", "search.result.none": "No se encontraron documentos", "search.result.one": "1 documento encontrado", "search.result.other": "# documentos encontrados", "search.result.placeholder": "Teclee para comenzar b\u00fasqueda", "search.result.term.missing": "Falta", "select.version": "Seleccionar versi\u00f3n"}, "version": null}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+        <script src="../javascripts/apellido.js"></script>
+      
+    
+  </body>
+</html>
